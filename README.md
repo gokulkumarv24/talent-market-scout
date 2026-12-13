@@ -25,31 +25,48 @@ git clone <this repo> && cd <repo>
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # then fill in the three keys below
+cp .env.example .env        # then fill in your free keys
 ```
 
-Everything runs on **free** keys:
+Everything runs on **free** services:
 
-| Key | Where to get it |
-|---|---|
-| `NVIDIA_API_KEY` | free at [build.nvidia.com](https://build.nvidia.com): sign in, open a model (e.g. `meta/llama-3.3-70b-instruct`), click **Get API Key** |
-| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | free at [developer.adzuna.com](https://developer.adzuna.com/signup) |
-
-### Choice of LLM
-
-The LLM provider is configurable (`SCOUT_PROVIDER`):
-
-| Provider | Default model / fallback | Cost |
+| Key | Where to get it | Needed? |
 |---|---|---|
-| `nvidia` (default) | `meta/llama-3.3-70b-instruct` / `qwen/qwen3-next-80b-a3b-instruct` via the NVIDIA API catalog (`ChatNVIDIA`) | free (rate-limited) |
-| `anthropic` | `claude-opus-5-5` / `claude-sonnet-5-5` (`ChatAnthropic`) | paid |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | [developer.adzuna.com](https://developer.adzuna.com/signup) | yes (jobs data) |
+| `NVIDIA_API_KEY` | [build.nvidia.com](https://build.nvidia.com): open a model, click **Get API Key** | recommended |
+| `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | [console.groq.com](https://console.groq.com/keys), [aistudio.google.com](https://aistudio.google.com/apikey), [openrouter.ai](https://openrouter.ai/keys) | optional extra fallbacks |
+| `FREELLMAPI_KEY` | a local [FreeLLMAPI](https://github.com/mnfst/awesome-free-llm-apis)-style router on `127.0.0.1:31415` | optional |
 
-I use NVIDIA's free API catalog so the project costs nothing to run or review. Both defaults support
-tool calling and constrained JSON output (per `langchain-nvidia-ai-endpoints`' model table). Any model
-from that catalog can be set with `SCOUT_MODEL` / `SCOUT_FALLBACK_MODEL`. The free tier is rate-limited, so
-the agent throttles itself client-side (`SCOUT_NVIDIA_RPM`, default 30 requests per minute), uses smaller
-batches (25) and runs 2 batches at a time. Switching to Claude needs only `SCOUT_PROVIDER=anthropic` and an
-`ANTHROPIC_API_KEY`; no code changes.
+With no LLM key at all the agent still runs, slowly, on the keyless Kilo gateway.
+
+### Choice of LLM: a fallback chain of free providers
+
+Free model catalogs retire models without notice (both of my first defaults, Llama 3.3 70B and Qwen3-Next 80B,
+returned HTTP 410 "end of life" during development) and free tiers are rate-limited. So instead of one model,
+the agent uses an **ordered fallback chain** (`SCOUT_LLM_CHAIN`). Routes without a key are skipped:
+
+| # | Route (`provider:model`) | Why |
+|---|---|---|
+| 1 | `local:auto` | your own free-LLM router, which itself fails over across your free accounts (only on your machine) |
+| 2 | `nvidia:nvidia/nemotron-3-ultra-550b-a55b` | fastest model in my benchmark that both asked the right clarifying questions and searched every title |
+| 3 | `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b` | also passed both checks |
+| 4 | `groq:openai/gpt-oss-120b` | fast free tier (30 req/min) |
+| 5 | `gemini:gemini-2.5-flash-lite` | Google free tier; Gemini is named in the brief |
+| 6 | `openrouter:openai/gpt-oss-120b:free` | free model pool |
+| 7 | `kilo:nvidia/nemotron-3-ultra-550b-a55b:free` | keyless gateway, the last resort (~200 req/hour) |
+
+Providers come from [awesome-free-llm-apis](https://github.com/mnfst/awesome-free-llm-apis). Routes 1, 2, 3 and 7
+were tested live (structured output and tool calling); routes 4-6 use model IDs from that list and are
+unverified until you add a key. All non-NVIDIA routes go through LangChain's `ChatOpenAI` (OpenAI-compatible APIs),
+NVIDIA through `ChatNVIDIA`.
+
+How a call moves along the chain ([`llm.py`](talent_scout/llm.py)): native structured output, then a retry with
+the validation error fed back, then a backoff on rate limits, then plain-JSON mode if the schema is rejected,
+then the next route. A route that is permanently unusable (retired model, rejected key, local router not running)
+is disabled for the rest of the run, so later calls skip it at once. Each provider has a client-side rate limiter.
+The tool-calling step binds the tool to every live route via `with_fallbacks`.
+**Check the chain before a demo:** `python -m talent_scout --list-models` shows which routes are configured and live.
+The paid Claude chain is still available (`SCOUT_PROVIDER=anthropic`) but not needed.
 
 ### Run it
 
@@ -254,7 +271,7 @@ it survives restarts.
 | Missing or inconsistent salary | hourly/daily/monthly annualised; text salaries extracted; estimates, outliers and foreign currencies excluded and counted; no band with fewer than 5 salaries |
 | Jobs API 429 / timeouts / 5xx | retried with exponential backoff (honours `Retry-After`); then a typed error goes back to the model as the tool result; recorded in warnings |
 | Bad or missing jobs API key | not retried; no pointless broadening; the brief is still produced with a clear warning |
-| Malformed LLM output | re-asked with the validation error (up to 3 times), then the fallback model (`qwen/qwen3-next-80b-a3b-instruct`; `claude-sonnet-5-5` on Claude); if all fail, deterministic fallbacks: rule-based parse, default plan, title-only data, fact-based brief |
+| Malformed LLM output | re-asked with the validation error (up to 3 times), then the fallback model (`nvidia/nemotron-3.5-super-vl-120b-a12b`; `claude-sonnet-5-5` on Claude); if all fail, deterministic fallbacks: rule-based parse, default plan, title-only data, fact-based brief |
 | LLM marks every posting irrelevant | falls back to title matching, with a warning |
 | Unsupported country | the model is asked to pick a covered one; the tool also rejects it |
 
@@ -289,12 +306,13 @@ Note: on the free tier, saved preferences in `.scout_data/` are lost when the ap
 
 ## Known limitations
 
-- **Free open models are less reliable than frontier models.** Llama 3.3 70B is weaker at borderline
+- **Free open models are less reliable than frontier models.** Nemotron is weaker than Claude at borderline
   clarity judgements, skill extraction and knowing when to stop searching. The design limits the damage:
   routing rules and every number are enforced in code, malformed output is retried and falls back, and the
   fetch step falls back to direct searches. But extraction quality, and so the skill counts, is lower than
   with Claude.
-- **Free-tier limits.** NVIDIA's API catalog is rate-limited, and its terms can change. A large run
+- **Free-tier limits.** Free APIs are rate-limited and their terms and model lists change; different
+  routes can answer different calls in one run, so wording and extraction style vary. Run notes list every model used. A large run
   (400 postings, 16 batches) takes a few minutes at 30 requests per minute.
 
 - **Adzuna descriptions are snippets** (about 500 characters), so skill counts are lower bounds and miss
@@ -323,5 +341,5 @@ use `orjson`, and preferences persist through a small JSON-file-backed `InMemory
 
 Python 3.12 · LangGraph 1.3 (`StateGraph`, `interrupt`, `Command`, `Send`, `MemorySaver`, `InMemoryStore`) ·
 LangChain (`@tool`, `ChatNVIDIA`, `ChatAnthropic`, `with_structured_output`, `InMemoryRateLimiter`) ·
-Llama 3.3 70B via the free NVIDIA API catalog (fallback Qwen3-Next 80B; optional Claude) ·
+a fallback chain of free LLM APIs (local router, NVIDIA Nemotron, Groq, Gemini, OpenRouter, Kilo; optional Claude) ·
 Pydantic v2 · httpx · Streamlit · pytest.

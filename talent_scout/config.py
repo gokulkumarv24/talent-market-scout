@@ -28,34 +28,77 @@ def _bool(name: str, default: bool) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-PROVIDER_DEFAULTS = {
-    # provider: (model, fallback model, batch size, parallel batches)
-    "nvidia": ("meta/llama-3.3-70b-instruct", "qwen/qwen3-next-80b-a3b-instruct", 25, 2),
-    "anthropic": ("claude-opus-5-5", "claude-sonnet-5-5", 50, 4),
+@dataclass(frozen=True)
+class Provider:
+    """An LLM endpoint. `kind` picks the LangChain client; `key_env` None = no key needed."""
+
+    name: str
+    kind: str  # "nvidia" (ChatNVIDIA) | "openai" (ChatOpenAI, any OpenAI-compatible API) | "anthropic"
+    base_url: str | None
+    key_env: str | None
+    rpm: int  # client-side throttle, requests per minute
+    base_url_env: str | None = None
+
+    def key(self) -> str:
+        return os.getenv(self.key_env, "") if self.key_env else "not-needed"
+
+    def url(self) -> str | None:
+        return (os.getenv(self.base_url_env) if self.base_url_env else None) or self.base_url
+
+    @property
+    def available(self) -> bool:
+        return bool(self.key())
+
+
+# Free providers (see README "Choice of LLM"). Limits are each provider's published free tier.
+PROVIDERS: dict[str, Provider] = {
+    # A local free-LLM router (e.g. FreeLLMAPI) that itself fails over across free providers.
+    "local": Provider("local", "openai", "http://127.0.0.1:31415/v1", "FREELLMAPI_KEY", 60, "FREELLMAPI_BASE_URL"),
+    "nvidia": Provider("nvidia", "nvidia", "https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY", 30),
+    "kilo": Provider("kilo", "openai", "https://api.kilo.ai/api/gateway", None, 3),  # keyless, ~200 req/hour/IP
+    "groq": Provider("groq", "openai", "https://api.groq.com/openai/v1", "GROQ_API_KEY", 30),
+    "openrouter": Provider("openrouter", "openai", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", 20),
+    "gemini": Provider("gemini", "openai", "https://generativelanguage.googleapis.com/v1beta/openai/",
+                       "GEMINI_API_KEY", 10),
+    "anthropic": Provider("anthropic", "anthropic", None, "ANTHROPIC_API_KEY", 50),
 }
 
+# Ordered fallback chain of "provider:model". Routes whose provider has no key are skipped.
+FREE_CHAIN = (
+    "local:auto",
+    "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "groq:openai/gpt-oss-120b",
+    "gemini:gemini-2.5-flash-lite",
+    "openrouter:openai/gpt-oss-120b:free",
+    "kilo:nvidia/nemotron-3-ultra-550b-a55b:free",
+)
+CLAUDE_CHAIN = ("anthropic:claude-opus-5-5", "anthropic:claude-sonnet-5-5")
 
-def _default_provider() -> str:
-    explicit = os.getenv("SCOUT_PROVIDER", "").strip().lower()
-    if explicit in PROVIDER_DEFAULTS:
-        return explicit
-    if os.getenv("NVIDIA_API_KEY"):
-        return "nvidia"
-    if os.getenv("ANTHROPIC_API_KEY"):
-        return "anthropic"
-    return "nvidia"  # free by default
+
+def parse_route(route: str) -> tuple[Provider, str]:
+    """'nvidia:nvidia/nemotron-3-ultra-550b-a55b' -> (PROVIDERS['nvidia'], 'nvidia/nemotron-...')."""
+    name, _, model = route.strip().partition(":")
+    if name not in PROVIDERS or not model:
+        raise ValueError(f"bad route '{route}': use provider:model with provider in {sorted(PROVIDERS)}")
+    return PROVIDERS[name], model
+
+
+def _default_chain() -> tuple[str, ...]:
+    raw = os.getenv("SCOUT_LLM_CHAIN", "").strip()
+    if raw:
+        return tuple(r.strip() for r in raw.split(",") if r.strip())
+    if os.getenv("SCOUT_PROVIDER", "").strip().lower() == "anthropic":
+        return CLAUDE_CHAIN
+    return FREE_CHAIN
 
 
 @dataclass(frozen=True)
 class Settings:
     # --- LLM -------------------------------------------------------------
-    # "nvidia" = free NVIDIA API catalog (default); "anthropic" = Claude (paid).
-    provider: str = field(default_factory=_default_provider)
-    model: str = field(default_factory=lambda: os.getenv("SCOUT_MODEL", ""))
-    fallback_model: str = field(default_factory=lambda: os.getenv("SCOUT_FALLBACK_MODEL", ""))
-    nvidia_api_key: str = field(default_factory=lambda: os.getenv("NVIDIA_API_KEY", ""))
-    # Client-side throttle for the free tier (requests per minute across all calls).
-    nvidia_rpm: int = field(default_factory=lambda: _int("SCOUT_NVIDIA_RPM", 30))
+    # Ordered fallback chain of "provider:model" routes (SCOUT_LLM_CHAIN). The first
+    # available route is the primary model; the rest are fallbacks, tried in order.
+    llm_chain: tuple[str, ...] = field(default_factory=_default_chain)
     nvidia_max_tokens: int = field(default_factory=lambda: _int("SCOUT_NVIDIA_MAX_TOKENS", 8192))
     # Claude Opus 5.5 always thinks; effort is the only depth control. "low" keeps
     # extraction calls cheap and fast, the brief writer uses "medium". (Ignored by NVIDIA.)
@@ -93,23 +136,40 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("SCOUT_DATA_DIR", ".scout_data")))
 
     def __post_init__(self):
-        provider = self.provider if self.provider in PROVIDER_DEFAULTS else "nvidia"
-        model, fallback, batch, parallel = PROVIDER_DEFAULTS[provider]
-        object.__setattr__(self, "provider", provider)
-        object.__setattr__(self, "model", self.model or model)
-        object.__setattr__(self, "fallback_model", self.fallback_model or fallback)
-        object.__setattr__(self, "batch_size", self.batch_size or batch)
-        object.__setattr__(self, "max_parallel_batches", self.max_parallel_batches or parallel)
+        for route in self.llm_chain:
+            parse_route(route)  # fail fast on a typo in SCOUT_LLM_CHAIN
+        # Claude handles bigger batches and more parallel calls than free tiers allow.
+        claude_only = all(r.startswith("anthropic:") for r in self.llm_chain)
+        object.__setattr__(self, "batch_size", self.batch_size or (50 if claude_only else 25))
+        object.__setattr__(self, "max_parallel_batches", self.max_parallel_batches or (4 if claude_only else 2))
+
+    @property
+    def available_routes(self) -> list[str]:
+        """Chain routes whose provider is configured (has a key, or needs none)."""
+        return [r for r in self.llm_chain if parse_route(r)[0].available]
+
+    @property
+    def model(self) -> str:
+        routes = self.available_routes
+        return routes[0] if routes else "(none)"
+
+    @property
+    def fallback_model(self) -> str:
+        routes = self.available_routes
+        return ", ".join(routes[1:]) or "(none)"
+
+    @property
+    def nvidia_api_key(self) -> str:
+        return os.getenv("NVIDIA_API_KEY", "")
 
     @property
     def llm_key_name(self) -> str:
-        return "NVIDIA_API_KEY" if self.provider == "nvidia" else "ANTHROPIC_API_KEY"
+        keys = sorted({p.key_env for p in (parse_route(r)[0] for r in self.llm_chain) if p.key_env})
+        return "an LLM key (" + " / ".join(keys) + ")"
 
     @property
     def has_llm_key(self) -> bool:
-        if self.provider == "nvidia":
-            return bool(self.nvidia_api_key)
-        return bool(os.getenv("ANTHROPIC_API_KEY"))
+        return bool(self.available_routes)
 
     @property
     def has_jobs_key(self) -> bool:

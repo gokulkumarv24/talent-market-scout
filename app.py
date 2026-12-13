@@ -16,8 +16,9 @@ import streamlit as st
 # On Streamlit Community Cloud, keys come from st.secrets; expose them as env vars
 # before the settings module reads the environment.
 try:
-    for _key in ("NVIDIA_API_KEY", "ANTHROPIC_API_KEY", "SCOUT_PROVIDER", "ADZUNA_APP_ID", "ADZUNA_APP_KEY",
-                 "SCOUT_MODEL", "SCOUT_FALLBACK_MODEL"):
+    for _key in ("NVIDIA_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "FREELLMAPI_KEY",
+                 "FREELLMAPI_BASE_URL", "ANTHROPIC_API_KEY", "SCOUT_PROVIDER", "SCOUT_LLM_CHAIN",
+                 "ADZUNA_APP_ID", "ADZUNA_APP_KEY"):
         if _key in st.secrets and not os.getenv(_key):
             os.environ[_key] = str(st.secrets[_key])
 except Exception:  # no secrets file locally: .env is used instead
@@ -52,7 +53,8 @@ with st.sidebar:
     prefs = load_preferences(store, user_id)
     st.caption(f"Saved preferences: {prefs or 'none yet'}")
     st.divider()
-    st.caption(f"LLM ({settings.provider}): `{settings.model}` (fallback `{settings.fallback_model}`)")
+    st.caption("LLM fallback chain (first live route answers):")
+    st.caption("  \n".join(f"{i}. `{r}`" for i, r in enumerate(settings.available_routes, 1)) or "none configured")
     st.caption("Jobs data: Adzuna API")
     if not settings.has_llm_key or not settings.has_jobs_key:
         st.error(f"Missing {settings.llm_key_name} and/or ADZUNA_APP_ID / ADZUNA_APP_KEY. See README.")

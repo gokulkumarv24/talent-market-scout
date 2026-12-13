@@ -3,8 +3,8 @@
 ## Architecture
 
 The agent is a LangGraph `StateGraph` with 12 nodes over one typed state (`ScoutState`, a `TypedDict` of
-Pydantic models). I split the work along one line: **the LLM reads, code counts.** The LLM (Llama 3.3
-70B on NVIDIA's free API catalog by default; Claude is a one-setting switch) parses the
+Pydantic models). I split the work along one line: **the LLM reads, code counts.** The LLM (an ordered fallback chain of
+free APIs, led by NVIDIA Nemotron 3 Ultra; Claude is a one-setting switch) parses the
 request, plans the search, decides which searches to run, extracts per-posting attributes and writes
 prose. Python does every count, median, percentile and share. Each computed number becomes a `Fact`
 with an id, a posting count and a confidence tag. The brief-writer must cite a fact id for every
@@ -39,9 +39,12 @@ Preferences such as currency persist across runs in a LangGraph `Store`.
 
 ## Failure modes (honest)
 
-- **A free open model is the weakest link.** Llama 3.3 70B misjudges borderline requests and misses or
+- **A free open model is the weakest link.** Nemotron misjudges borderline requests and misses or
   over-extracts skills more often than a frontier model, and sometimes sends malformed tool arguments or
-  stops searching early. Code-enforced rules, retries, the fallback model and direct-search fallbacks keep
+  stops searching early. Free catalog models are also retired without notice (both of my first
+  choices were). The ordered fallback chain across free providers absorbs this: dead routes are skipped for
+  the rest of the run. But results can then come from a weaker model, and different calls in one run may be
+  answered by different models. Code-enforced rules, retries, the fallback model and direct-search fallbacks keep
   the run from failing, but they cannot make extraction as accurate as a stronger model.
 
 - **Thin text.** Adzuna returns description snippets of about 500 characters, so skill counts are lower

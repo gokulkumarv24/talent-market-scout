@@ -25,3 +25,13 @@ def make_session(settings):
         graph = build_graph(llm=llm, jobs=jobs, settings=s, store=store or InMemoryStore())
         return ScoutSession(graph, settings=s), graph
     return _make
+
+
+@pytest.fixture(autouse=True)
+def _reset_dead_routes():
+    """Routes found dead are remembered per process; isolate tests from each other."""
+    from talent_scout.llm import ChainLLM
+
+    ChainLLM._dead_routes.clear()
+    yield
+    ChainLLM._dead_routes.clear()
