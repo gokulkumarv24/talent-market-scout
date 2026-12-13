@@ -22,7 +22,7 @@ from .config import MIN_SALARIES_FOR_BAND, Settings
 from .jobs_api import JobsClient
 from .llm import LLMError, ScoutLLM
 from .memory import load_preferences, save_preferences
-from .normalize import canonical_skill_key, dedupe_postings, is_title_relevant
+from .normalize import canonical_skill_key, currency_mentioned, dedupe_postings, is_title_relevant
 from .render import render_markdown
 from .schemas import (
     ADZUNA_COUNTRIES,
@@ -109,7 +109,11 @@ class ScoutNodes:
         assessment, notes = _validate_assessment(assessment, force=force, prefs=prefs)
         parsed = assessment.parsed
         country = parsed.country_code if parsed.country_code in ADZUNA_COUNTRIES else None
-        currency = (parsed.currency or prefs.get("currency") or "").upper() or None
+        # Keep a currency only if the user actually asked for one (models tend to fill in
+        # the local currency on their own, which would then be saved as a "preference").
+        said = " ".join([request.raw_text] + [qa.answer for qa in state.get("qa_log", [])])
+        asked = parsed.currency if parsed.currency and currency_mentioned(said, parsed.currency) else None
+        currency = (asked or prefs.get("currency") or "").upper() or None
         new_request = request.model_copy(update={
             "role": parsed.role,
             "location": parsed.location,
@@ -713,6 +717,8 @@ def assemble_brief(state: ScoutState, draft: BriefDraft, models: list[str]) -> t
     facts = state.get("facts", [])
     by_id = {f.fact_id: f for f in facts}
     allowed = set().union(*(_numbers(f.text) for f in facts)) if facts else set()
+    for signal in state.get("outlook_signals", []):  # signals are computed too
+        allowed |= _numbers(signal)
     demand, comp, skills = state["demand"], state["compensation"], state.get("skills", [])
     if comp.converted:
         allowed |= _numbers(f"{comp.converted.median} {comp.converted.p25} {comp.converted.p75}")
@@ -774,7 +780,7 @@ def assemble_brief(state: ScoutState, draft: BriefDraft, models: list[str]) -> t
     rec_title = draft.recommended_title.strip() or (titles[0][0] if titles else request.role or "n/a")
 
     outlook_reason = draft.outlook_reason.strip()
-    if _unverified_numbers(outlook_reason, allowed | set().union(*(_numbers(s) for s in state.get("outlook_signals", [])) or [set()])):
+    if _unverified_numbers(outlook_reason, allowed):
         outlook_reason = "Based on: " + "; ".join(state.get("outlook_signals", [])[:3])
 
     batch_results = [b for b in state.get("batch_results", []) if b is not None]

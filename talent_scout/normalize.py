@@ -164,6 +164,43 @@ def skill_key(name: str) -> str:
     return re.sub(r"[^a-z0-9+#]", "", s)
 
 
+# Surface forms scanned for in posting text, to complement the LLM's extraction.
+# Deliberately excludes ambiguous short words (Go, R, AI, ML, React, REST, Node, .NET).
+_DICTIONARY_SKILLS = [
+    "SQL", "MySQL", "PostgreSQL", "Postgres", "SQL Server", "Python", "Java", "JavaScript", "TypeScript",
+    "C++", "C#", "Scala", "Excel", "Power BI", "PowerBI", "Tableau", "Looker", "Qlik", "SAS", "SPSS",
+    "Machine Learning", "Deep Learning", "Statistics", "Data Visualization", "Data Visualisation", "ETL",
+    "Data Warehousing", "Data Modeling", "Data Modelling", "AWS", "Azure", "GCP", "Google Cloud",
+    "Snowflake", "Databricks", "Apache Spark", "PySpark", "Hadoop", "Kafka", "Airflow", "dbt",
+    "Docker", "Kubernetes", "Git", "Linux", "Jira", "Agile", "Scrum", "Pandas", "NumPy",
+    "scikit-learn", "TensorFlow", "PyTorch", "NLP", "Generative AI", "LLMs", "Google Analytics",
+    "SAP", "Salesforce", "VBA", "DAX", "Power Query", "AutoCAD", "SolidWorks", "CI/CD", "Microservices",
+    "Stakeholder Management", "A/B Testing",
+]
+_DICTIONARY_RE = [
+    (s, re.compile(r"(?<![A-Za-z0-9+#])" + re.escape(s) + r"(?![A-Za-z0-9+#])", re.IGNORECASE))
+    for s in _DICTIONARY_SKILLS
+]
+
+
+def dictionary_skills(text: str) -> list[str]:
+    """Known skills written verbatim in the text (case-insensitive, whole words)."""
+    return [s for s, rx in _DICTIONARY_RE if rx.search(text or "")]
+
+
+_TRACKING = re.compile(r"[?&](utm_[a-z]+|se|v)=[^&#]*", re.IGNORECASE)
+
+
+def clean_url(url: Optional[str]) -> Optional[str]:
+    """Drop tracking parameters (Adzuna adds utm_source=<your app id>) from evidence links."""
+    if not url:
+        return url
+    cleaned = _TRACKING.sub("", url)
+    if "?" not in cleaned and "&" in cleaned:
+        cleaned = cleaned.replace("&", "?", 1)
+    return cleaned
+
+
 def canonical_skill_key(name: str) -> str:
     """Key after alias resolution: 'Postgres', 'postgresql' and 'PostgreSQL' all match."""
     key = skill_key(name)
@@ -286,5 +323,29 @@ def is_title_relevant(title: str, title_variants: list[str], exclude_keywords: l
     for variant in title_variants:
         needles = _tokens(variant)
         if needles and all(_token_match(n, hay) for n in needles):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Currency requests
+# ---------------------------------------------------------------------------
+
+_CURRENCY_WORDS: dict[str, tuple[str, ...]] = {
+    "USD": ("usd", "us$", "$", "dollar"), "INR": ("inr", "₹", "rupee", "rs."), "GBP": ("gbp", "£", "pound", "sterling"),
+    "EUR": ("eur", "€", "euro"), "CAD": ("cad", "c$"), "AUD": ("aud", "a$"), "SGD": ("sgd", "s$"),
+    "CHF": ("chf", "franc"), "NZD": ("nzd",), "BRL": ("brl", "real", "reais"), "MXN": ("mxn", "peso"),
+    "PLN": ("pln", "zloty", "złoty"), "ZAR": ("zar", "rand"), "AED": ("aed", "dirham"), "JPY": ("jpy", "¥", "yen"),
+}
+
+
+def currency_mentioned(text: str, code: str) -> bool:
+    """Did the user's own words ask for this currency (code, symbol or name)?"""
+    text = (text or "").lower()
+    for word in _CURRENCY_WORDS.get(code.upper(), (code.lower(),)):
+        if word.isalpha():
+            if re.search(rf"\b{re.escape(word)}s?\b", text):
+                return True
+        elif word in text:
             return True
     return False

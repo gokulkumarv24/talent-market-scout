@@ -18,6 +18,7 @@ from typing import Callable, Literal, Optional, Protocol
 import httpx
 
 from .config import Settings
+from .normalize import clean_url
 from .schemas import Posting
 
 log = logging.getLogger(__name__)
@@ -87,7 +88,7 @@ def parse_adzuna_result(raw: dict, *, country: str, query: str) -> Posting:
         contract_time=raw.get("contract_time"),
         contract_type=raw.get("contract_type"),
         category=(raw.get("category") or {}).get("label"),
-        url=raw.get("redirect_url"),
+        url=clean_url(raw.get("redirect_url")),
         country=country,
         query=query,
     )

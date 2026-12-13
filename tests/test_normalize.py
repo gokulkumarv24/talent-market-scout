@@ -110,3 +110,28 @@ def test_title_relevance():
 ])
 def test_confidence_thresholds(base, hits, mixed, broadened, expected):
     assert confidence_for(base, hits=hits, mixed=mixed, broadened=broadened)[0] == expected
+
+
+def test_currency_only_counts_when_the_user_asked():
+    from talent_scout.normalize import currency_mentioned
+
+    assert not currency_mentioned("Data Analyst, Bangalore", "INR")  # model-invented: rejected
+    assert currency_mentioned("Data Analyst, Bangalore in USD", "USD")
+    assert currency_mentioned("show pay in rupees", "INR")
+    assert currency_mentioned("salary in £ please", "GBP")
+
+
+def test_dictionary_skills_complement_the_llm():
+    from talent_scout.normalize import dictionary_skills
+
+    found = dictionary_skills("Data Analyst (SQL, Power BI) - Python/Excel; postgres; react quickly to issues")
+    assert {"SQL", "Power BI", "Python", "Excel", "Postgres"} <= set(found)
+    assert "React" not in found  # ambiguous words are deliberately not scanned
+
+
+def test_tracking_params_and_app_id_are_stripped_from_links():
+    from talent_scout.normalize import clean_url
+
+    url = "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=14769563"
+    assert clean_url(url) == "https://www.adzuna.in/details/6002220974"
+    assert clean_url("https://x.test/a?id=5&utm_source=1") == "https://x.test/a?id=5"

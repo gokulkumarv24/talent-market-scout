@@ -17,7 +17,7 @@ from .config import (
     MEDIUM_CONFIDENCE_MIN_POSTINGS,
     SALARY_SPREAD_MIXED,
 )
-from .normalize import aggregate_skills, normalise_pay, percentile, top_employers
+from .normalize import aggregate_skills, dictionary_skills, normalise_pay, percentile, top_employers
 from .schemas import (
     BatchResult,
     CompensationStats,
@@ -190,7 +190,12 @@ def compute_market(
     # 4. Skills: counted once per posting, variants merged, over postings the LLM analysed
     analysed = [p for p in relevant if p.id in extractions]
     n_analysed = len(analysed)
-    skill_aggs = aggregate_skills({p.id: extractions[p.id].skills for p in analysed})
+    # Skills per posting = what the LLM extracted + known skills written verbatim in the
+    # title/snippet (a deterministic scan that catches what the model misses).
+    skill_aggs = aggregate_skills({
+        p.id: list(extractions[p.id].skills) + dictionary_skills(f"{p.title}\n{p.description}")
+        for p in analysed
+    })
     skills = [
         SkillStat(
             skill=a.canonical,
@@ -317,7 +322,7 @@ def score_outlook(demand: DemandStats, n: int, reposts_removed: int, fetched_tot
     senior_heavy = sen_total >= 5 and senior / sen_total >= 0.5
     if senior_heavy:
         score += 1
-        signals.append(f"{_pct(senior, sen_total)}% of postings are senior or lead")
+        signals.append(f"{_pct(senior, sen_total)}% of the {sen_total} postings that state a level are senior or lead")
 
     if n < MEDIUM_CONFIDENCE_MIN_POSTINGS:
         # Too little data for a demand score. Scarce senior demand suggests a niche
