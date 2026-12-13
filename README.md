@@ -1,0 +1,297 @@
+# Talent Market Scout Agent
+
+A human-in-the-loop agent built with **LangGraph** and **LangChain**. It turns a hiring request
+("Data Analyst, Bangalore") into an evidence-backed **talent market brief**: how many jobs are open,
+what they pay, which skills employers want, and how hard the role will be to hire.
+
+It asks the user when the request is ambiguous, searches live postings on the **Adzuna** jobs API
+through a tool the model calls, analyses them in parallel batches with **Claude**, and writes the
+brief as **JSON and Markdown**. Every number in the brief is computed by code from the postings and
+carries a confidence tag and the count of postings behind it.
+
+- **CLI**: `python -m talent_scout "Engineer, Texas"`
+- **Web UI**: `streamlit run app.py` (handles both pauses)
+- **Samples**: [`samples/`](samples/), one clear and one ambiguous run
+- **Write-up**: [`WRITEUP.md`](WRITEUP.md)
+
+---
+
+## Quick start
+
+Requires Python 3.11+ (developed on 3.12).
+
+```bash
+git clone <this repo> && cd <repo>
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # then fill in the three keys below
+```
+
+| Key | Where to get it |
+|---|---|
+| `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) → API keys |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | free at [developer.adzuna.com](https://developer.adzuna.com/signup) |
+
+### Run it
+
+```bash
+# Clear request: goes straight through
+python -m talent_scout "Data Analyst, Bangalore"
+
+# Ambiguous request: pauses and asks 1-3 questions in the terminal
+python -m talent_scout "Engineer, Texas"
+
+# Second pause: approve / edit / re-plan the search before fetching
+python -m talent_scout "Nurse, Manchester" --review-plan
+
+# Scripted answers (no typing), custom output folder
+python -m talent_scout "Engineer, Texas" --answer "Software engineer" --answer "Austin" --out samples/engineer_texas
+
+# Long-term memory: preferences are saved per --user-id (default "default")
+python -m talent_scout "Java Developer, London in USD" --user-id alex
+python -m talent_scout "Java Developer, Manchester" --user-id alex   # remembers USD
+```
+
+Each run writes `brief.json`, `brief.md`, `questions.json` (questions asked and answers),
+`postings.json` (every analysed posting with the LLM's extraction, which is the evidence trail)
+and `run_log.txt` to `runs/<request>/`, or to `--out`.
+
+```bash
+streamlit run app.py     # web UI at http://localhost:8501
+pytest -q                # 54 offline tests: fake LLM + fake jobs API, no keys, no cost
+```
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    S([START]) --> intake[intake<br/>load saved preferences]
+    intake --> assess{{assess_request<br/>LLM: parse + is it clear?}}
+    assess -- unclear --> clarify[/clarify<br/>interrupt: 1-3 questions/]
+    clarify -- answers --> assess
+    assess -- clear --> plan[plan_search<br/>LLM: titles, location, dates, target]
+    plan -- review on --> review[/review_plan<br/>interrupt: approve / edit / revise/]
+    review -- revise --> plan
+    review -- approved --> fetch
+    plan -- review off --> fetch[fetch_postings<br/>model calls search_jobs tool]
+    fetch --> enough{{enough relevant postings?}}
+    enough -- "too few, retries left (max 2)" --> broaden[broaden_search]
+    broaden --> fetch
+    enough -- "yes, or retries used" --> prep[prepare_analysis<br/>relevance filter, repost dedupe, cap]
+    prep -- "Send x N" --> batch[analyse_batch<br/>parallel LLM extraction]
+    batch --> agg[aggregate<br/>deterministic stats, facts, confidence, outlook]
+    prep -- no postings --> agg
+    agg --> write[write_brief<br/>LLM prose + code-owned numbers]
+    write --> remember[remember_preferences<br/>Store]
+    remember --> E([END])
+```
+
+Code map:
+
+| File | What it holds |
+|---|---|
+| [`talent_scout/graph.py`](talent_scout/graph.py) | the `StateGraph`: nodes, conditional edges, `Send` fan-out, checkpointer + store |
+| [`talent_scout/state.py`](talent_scout/state.py) | the typed state (`ScoutState`) and its reducers |
+| [`talent_scout/nodes.py`](talent_scout/nodes.py) | node functions, routing functions, brief assembly and validation |
+| [`talent_scout/tools.py`](talent_scout/tools.py) | `search_jobs`, the `@tool` bound to the model |
+| [`talent_scout/jobs_api.py`](talent_scout/jobs_api.py) | Adzuna client: retries, backoff, typed errors |
+| [`talent_scout/llm.py`](talent_scout/llm.py) | Claude via LangChain: structured output, retries, fallback model |
+| [`talent_scout/prompts.py`](talent_scout/prompts.py) | the four prompts |
+| [`talent_scout/schemas.py`](talent_scout/schemas.py) | every Pydantic model (LLM-facing and output) |
+| [`talent_scout/normalize.py`](talent_scout/normalize.py) | salary, skill, employer, duplicate and relevance rules |
+| [`talent_scout/analytics.py`](talent_scout/analytics.py) | statistics, citable facts, confidence tags, hiring outlook |
+| [`talent_scout/memory.py`](talent_scout/memory.py) | long-term preferences in a LangGraph `Store` |
+| [`talent_scout/render.py`](talent_scout/render.py) | Markdown rendering of the brief |
+| [`talent_scout/runner.py`](talent_scout/runner.py), [`cli.py`](talent_scout/cli.py), [`app.py`](app.py) | run/resume driver, CLI, Streamlit UI |
+
+### The two required decisions are conditional edges
+
+- **Request clear?** `route_after_assess` reads `state["assessment"].is_clear` and routes to `clarify`
+  or `plan_search`. The LLM proposes the verdict, and code enforces it: a missing role, a missing
+  location or an uncovered country always means "unclear" (`_validate_assessment`).
+- **Enough postings?** `route_after_fetch` compares `relevant_count` with the threshold (30) and
+  `fetch_attempt` with the retry cap (2). Broadening is skipped when every call failed with an auth or
+  config error, because a wider search cannot fix a bad key.
+
+### State, field by field ([`state.py`](talent_scout/state.py))
+
+| Field | Purpose | Written by |
+|---|---|---|
+| `user_id` | namespace for long-term preferences | input |
+| `request_text` | the raw request | input |
+| `request` | normalised `HiringRequest` (role, location, country, scope, seniority, work mode, currency) | intake, assess_request |
+| `preferences` | saved preferences loaded from the Store | intake |
+| `assessment` | latest clarity verdict, ambiguities, questions | assess_request |
+| `clarify_rounds` | number of pauses so far (capped at 2) | clarify |
+| `qa_log` *(append)* | every question asked and answer given | clarify |
+| `review_plan_enabled` | whether to pause for plan review | input |
+| `plan` | `SearchPlan`: title variants, broader titles, where, broader_where, country, date range, target, exclusions | plan_search, review_plan |
+| `plan_feedback` / `plan_review_note` | re-plan request / how the plan was approved | review_plan |
+| `fetch_attempt` | 0 = first fetch, 1-2 = broadened retries | broaden_search |
+| `postings` *(merge, dedupe by id)* | all unique postings fetched | fetch_postings |
+| `fetch_log` *(append)* | every tool call: query, page, counts, errors, caller | fetch_postings |
+| `relevant_count` | title-relevant unique postings (the gate metric) | fetch_postings |
+| `analysis_postings` | deduped, relevant, capped set sent to the LLM | prepare_analysis |
+| `reposts_removed`, `sufficient_data` | dedupe count; whether the minimum was reached | prepare_analysis |
+| `batch_results` *(append, resettable)* | one `BatchResult` per parallel branch | analyse_batch |
+| `relevant_ids`, `demand`, `compensation`, `skills`, `facts`, `top_titles`, `outlook`, `outlook_signals` | computed market data | aggregate |
+| `brief`, `brief_markdown` | the final outputs | write_brief |
+| `assumptions`, `warnings`, `models_used` *(append)* | run notes collected across the run | many |
+
+Reducers matter in two places. `postings` merges and dedupes across fetch rounds, and
+`batch_results` appends from parallel `Send` branches. A `None` marker written by
+`prepare_analysis` resets `batch_results`, so stale results can never leak into a new pass.
+
+### Human-in-the-loop
+
+- **Pause 1, clarification** (`clarify`): `interrupt({...questions})` saves the run in the
+  `MemorySaver` checkpointer under its `thread_id` and returns the questions to the caller. The CLI or
+  UI resumes with `Command(resume=answers)` on the same thread. The node re-runs from its top,
+  `interrupt()` now returns the answers, and they are appended to `qa_log`. Control returns to
+  `assess_request`, which re-parses the request with the answers. A vague answer can trigger one more
+  round. After 2 rounds the agent stops asking, picks the most common interpretation, and records it
+  as an assumption in the brief.
+- **Pause 2, plan review** (optional, `--review-plan` or the UI toggle): approve, edit fields (code
+  validates and clamps them), or give feedback, which loops back to `plan_search`.
+
+### Tool calling
+
+`search_jobs` is a LangChain `@tool` with `response_format="content_and_artifact"`. **The model** decides
+which title variants to search, whether to fetch page 2 or 3, and when to stop. It sees only a
+compact summary (total available, returned, top titles, new unique postings, progress towards the
+target), while the full `Posting` objects go to graph state as the tool artifact. Country and date
+range are pinned by the plan, so the model cannot drift outside the agreed scope. If the model makes
+no calls or fails, the node searches each planned title directly, and run notes record who made each call.
+
+### Analysis: the LLM reads, code counts
+
+- `prepare_analysis` keeps title-relevant postings, removes reposts (same title, employer and
+  location under different ids; Adzuna aggregates many boards) and caps at 400.
+- `Send` fans out one `analyse_batch` per 50 postings, run in parallel (`max_concurrency=4`).
+  Batching starts at 50, below the brief's threshold of 200, because per-posting extraction output stays reliable at that size.
+- Each batch returns a validated `BatchExtraction`: per posting, a relevance verdict, seniority,
+  work mode, skills (canonical names) and pay written in the text.
+- `aggregate` computes everything deterministically:
+  - **Demand**: relevant count, posted in the last 7 and 30 days, median age, top employers (name variants merged).
+  - **Compensation**: one currency (the postings' local currency) and one period (annual).
+    Uses the midpoint of each range. Hourly x2080, daily x260, weekly x52, monthly x12; the period
+    comes from the text or is inferred from magnitude. Adzuna's *estimated* salaries are excluded
+    because they are not disclosures, and implausible values are dropped. Reports the median,
+    P25-P75 (middle 50%), the share disclosing pay, and every exclusion.
+  - **Skills**: counted once per posting; spelling variants merged by an alias table plus key
+    normalisation (`Postgres`/`PostgreSQL`, `PowerBI`/`Power BI`, `Node.js`/`nodejs`).
+- Facts: each computed number becomes a `Fact` with an id, text, posting count and confidence.
+
+### Structured brief
+
+`write_brief` asks Claude for a `BriefDraft` (summary, insights *citing a fact id*, title, lead skills,
+outlook reason) via `with_structured_output(..., method="json_schema")`, which is Anthropic's native
+constrained decoding. Code then assembles the final `MarketBrief`:
+
+- an insight's confidence and posting count are copied from its fact, never taken from the LLM;
+- any insight, summary or outlook reason containing a number that appears in no fact is replaced
+  with the computed fact text, and a warning is logged;
+- lead skills must exist among the observed skills; the salary band is the observed P25-P75, and only
+  if at least 5 postings disclose pay.
+
+### Confidence tags (thresholds and why)
+
+| Tag | Rule | Why |
+|---|---|---|
+| **High** | at least 30 postings behind the figure, at least 10 showing the finding, consistent, from the requested search | around 30 is where a median or share stops swinging much when one posting is added or removed |
+| **Medium** | 10-29 postings; or a High fact downgraded because the evidence is mixed (salary IQR > 60% of the median) or the search was broadened | enough for a direction, not a figure to quote |
+| **Low** | fewer than 10 postings, or fewer than 5 showing the finding | a couple of ads can flip it: directional only |
+
+### Hiring outlook (rule-based, explained)
+
+Postings measure **demand**, not candidate supply, so the outlook is a demand-pressure score:
++2 for 150 or more relevant postings (+1 for 50-149), +1 for 30 or more distinct employers, +1 if 40% or more were
+posted in the last week, +1 if 20% or more of ads were reposts, +1 if senior and lead roles are 50% or more of the postings.
+A score of 4 or more is **Hard to fill**, 2-3 **Competitive**, 0-1 **Favourable**. With fewer than 10 postings, senior-heavy demand is
+"Hard to fill" (niche profile) and anything else "Favourable", flagged as directional. The LLM writes the one-line
+reason from these signals but cannot change the rating.
+
+### Long-term memory (stretch goal)
+
+A LangGraph `Store` (`InMemoryStore`) is passed to `compile(store=...)`. Nodes reach it through the
+injected `Runtime`. `intake` loads `("users", user_id) / preferences`, and `remember_preferences` saves the
+currency and country. When a request names a currency other than the postings', the brief adds a
+clearly labelled converted view (static, configurable reference rates). The underlying figures stay in
+local currency so they remain traceable. The store is persisted to `.scout_data/preferences.json`, so
+it survives restarts.
+
+### Robustness: edge cases
+
+| Edge case | Handling |
+|---|---|
+| More than 200 postings | batches of 50 via `Send`, merged deterministically; 400-posting cap (most recent) |
+| Niche role / small location | up to 2 broadened searches: (1) adds broader titles and doubles the date range; (2) wider location (state or country) and 90 days. Then continues, and the brief shows a **Limited data** banner and lower confidence |
+| Vague request or vague answer | code-enforced clarity rules; at most 2 question rounds; then best-guess interpretation recorded as assumptions |
+| Missing or inconsistent salary | hourly/daily/monthly annualised; text salaries extracted; estimates, outliers and foreign currencies excluded and counted; no band with fewer than 5 salaries |
+| Jobs API 429 / timeouts / 5xx | retried with exponential backoff (honours `Retry-After`); then a typed error goes back to the model as the tool result; recorded in warnings |
+| Bad or missing jobs API key | not retried; no pointless broadening; the brief is still produced with a clear warning |
+| Malformed LLM output | re-asked with the validation error (up to 3 times), then the fallback model (`claude-sonnet-5-5`); if all fail, deterministic fallbacks: rule-based parse, default plan, title-only data, fact-based brief |
+| LLM marks every posting irrelevant | falls back to title matching, with a warning |
+| Unsupported country | the model is asked to pick a covered one; the tool also rejects it |
+
+All of these are covered by offline tests in [`tests/`](tests/).
+
+---
+
+## Samples
+
+[`samples/`](samples/) holds two real runs (see [`samples/README.md`](samples/README.md)):
+
+- `data_analyst_bangalore/`: a clear request that goes straight through.
+- `engineer_texas/`: an ambiguous request that triggers the clarifying pause.
+
+Each contains `brief.json`, `brief.md`, `questions.json`, `postings.json` and `run_log.txt`.
+
+## Deploying the UI (Streamlit Community Cloud)
+
+1. Push this repo to GitHub (public).
+2. On [share.streamlit.io](https://share.streamlit.io): **New app**, pick the repo, main file `app.py`.
+3. Under **Advanced settings → Secrets**, add:
+   ```toml
+   ANTHROPIC_API_KEY = "..."
+   ADZUNA_APP_ID = "..."
+   ADZUNA_APP_KEY = "..."
+   ```
+4. Deploy. `app.py` copies these secrets into environment variables at start-up.
+
+Note: on the free tier, saved preferences in `.scout_data/` are lost when the app restarts.
+
+---
+
+## Known limitations
+
+- **Adzuna descriptions are snippets** (about 500 characters), so skill counts are lower bounds and miss
+  skills listed further down an ad. Pay written only in the full text is missed too.
+- **Demand is not supply.** The outlook is a demand-pressure heuristic. Without candidate or
+  applicant data it cannot see talent scarcity directly.
+- **Coverage is Adzuna's**: 19 countries, and some markets (India in particular) have thin salary
+  disclosure. The brief reports the disclosure share so this is visible.
+- **Period inference is heuristic**: an unlabelled amount between plausible monthly and annual
+  ranges can be misread. It is bounded by per-currency plausibility checks and reported in run notes.
+- **Repost dedupe is conservative**: two genuine openings with the same title, employer and city are
+  counted once.
+- **FX conversion uses static reference rates** (configurable via `SCOUT_FX_RATES`), labelled as approximate.
+- **The checkpointer is in-memory** (`MemorySaver`): a paused run survives a UI rerun but not a
+  process restart. A persistent checkpointer (SQLite/Postgres) is the production swap.
+- **Insight number check is lexical**: it catches invented numbers, but not a real number attached to the wrong claim.
+
+## Dependency note
+
+`langsmith >= 0.16.11`, `langgraph-sdk >= 0.4.16` and `langgraph-checkpoint-sqlite 3.2` replaced `orjson`
+with a new package, `meteorjson`, whose metadata has no author or homepage. On the development machine,
+Windows Application Control blocked its native extension. `requirements.txt` pins the last releases that
+use `orjson`, and preferences persist through a small JSON-file-backed `InMemoryStore` instead of the SQLite store.
+
+## Tech
+
+Python 3.12 · LangGraph 1.3 (`StateGraph`, `interrupt`, `Command`, `Send`, `MemorySaver`, `InMemoryStore`) ·
+LangChain (`@tool`, `ChatAnthropic`, `with_structured_output`) · Claude Opus 5.5 (fallback Claude Sonnet 5.5) ·
+Pydantic v2 · httpx · Streamlit · pytest.
