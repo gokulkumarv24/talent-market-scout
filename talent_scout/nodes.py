@@ -53,6 +53,7 @@ log = logging.getLogger(__name__)
 
 MAX_QUESTIONS = 3
 MAX_CALLS_PER_ROUND = 6
+MAX_TOPUP_PAGE = 3  # code-driven pagination stops after page 3 (150 postings per title)
 EVIDENCE_SAMPLE = 15
 
 
@@ -285,6 +286,20 @@ class ScoutNodes:
             # Deterministic fallback so a model hiccup never means "no data".
             for i, title in enumerate(titles):
                 run_call({"what": title, "where": where, "page": 1}, f"fallback-{attempt}-{i}", "fallback")
+
+        # Coverage top-up: the model chooses the searches, but how complete the data is should
+        # not depend on whether it remembered to ask for page 2. While under target, fetch the
+        # next page of any search that reported more results (up to page MAX_TOPUP_PAGE).
+        topups = 0
+        while len(existing) + len(new) < min(target, self.settings.max_postings) and topups < 6:
+            fetched = {(r.what.lower(), r.where.lower()): r for r in sorted(records, key=lambda r: r.page)
+                       if not r.error}
+            nxt = next(((r.what, r.where, r.page + 1) for r in fetched.values()
+                        if r.page < MAX_TOPUP_PAGE and (r.total_available or 0) > r.page * 50 and r.returned), None)
+            if nxt is None:
+                break
+            run_call({"what": nxt[0], "where": nxt[1], "page": nxt[2]}, f"topup-{attempt}-{topups}", "fallback")
+            topups += 1
 
         all_postings = existing + new
         relevant = count_relevant(all_postings, plan, attempt)

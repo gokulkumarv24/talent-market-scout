@@ -79,8 +79,15 @@ def main(request: str, answers: list[str]) -> None:
                 while not done.is_visible():
                     if time.time() > deadline:
                         raise TimeoutError("the run did not finish in 40 minutes")
+                    if approve.is_visible() and not planned:  # the plan form also has text inputs: check it first
+                        shot(page, "04_plan_review", "Review the search plan")
+                        approve.click()
+                        planned = True
+                        page.wait_for_timeout(3000)
+                        continue
+                    clarifying = send.is_visible() and page.get_by_text("The agent needs a bit more detail").is_visible()
                     questions = tuple(page.locator('[data-testid="stForm"] [data-testid="stWidgetLabel"]')
-                                      .all_inner_texts()) if send.is_visible() else ()
+                                      .all_inner_texts()) if clarifying else ()
                     # The submitted form stays on screen while the agent works: only answer
                     # a set of questions we have not answered yet (a genuine new round).
                     if questions and questions not in answered:
@@ -96,11 +103,6 @@ def main(request: str, answers: list[str]) -> None:
                             shot(page, "03_answers_entered")
                         print(f"answered clarification round {rounds}")
                         send.click()
-                        page.wait_for_timeout(3000)
-                    elif approve.is_visible() and not planned:
-                        shot(page, "04_plan_review", "Review the search plan")
-                        approve.click()
-                        planned = True
                         page.wait_for_timeout(3000)
                     else:
                         page.wait_for_timeout(2000)

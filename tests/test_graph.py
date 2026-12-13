@@ -247,3 +247,15 @@ def test_malformed_tool_call_does_not_abort_fetching(make_session):
     state = session.start("Data Analyst, Bangalore").state
     callers = {r.caller for r in state["fetch_log"]}
     assert "model" in callers and state["brief"].demand.relevant_postings > 0
+
+
+def test_code_tops_up_pages_the_model_did_not_request(make_session):
+    """The fake model only asks for page 1; code fetches page 2+ while under target."""
+    jobs = FakeJobs(per_query=130)  # 3 pages available per title
+    session, _ = make_session(FakeLLM(), jobs)
+    state = session.start("Data Analyst, Bangalore").state
+    pages = sorted({c["page"] for c in jobs.calls})
+    assert 2 in pages  # the model only asked for page 1
+    topups = [r for r in state["fetch_log"] if r.page > 1]
+    assert topups and all(r.caller == "fallback" for r in topups)
+    assert len(state["postings"]) >= 150  # stopped once the target was reached, not before
