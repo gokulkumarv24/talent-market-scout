@@ -1,0 +1,1119 @@
+[
+  {
+    "id": "6002220974",
+    "title": "Data Analyst",
+    "company": "Target",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-13T12:48:43Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/6002220974",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "6002220974",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "SQL",
+        "Python",
+        "Business Intelligence",
+        "Data Analytics",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "6002218969",
+    "title": "Data Analyst",
+    "company": "Cisco",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-13T12:45:28Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/6002218969",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "6002218969",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "SQL",
+        "Python",
+        "Business Intelligence",
+        "Data Analytics",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "6000814523",
+    "title": "Sr. Data Analyst",
+    "company": "Stanley Black and Decker",
+    "location": "Koramangala, Bangalore",
+    "created": "2026-12-12T12:47:34Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/6000814523",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "6000814523",
+      "is_relevant": true,
+      "seniority": "senior",
+      "work_mode": "unspecified",
+      "skills": [
+        "SQL",
+        "Supply Chain",
+        "Procurement",
+        "Data Analytics",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "6000805333",
+    "title": "Clinical Data Analyst II",
+    "company": "Labcorp",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-12T12:46:18Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/6000805333",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "6000805333",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Management",
+        "Data Cleaning",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "6000805227",
+    "title": "Data Analyst",
+    "company": "Kyndryl",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-12T12:46:17Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/6000805227",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "6000805227",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "SQL",
+        "Python",
+        "SAS",
+        "PySpark",
+        "Cloud platforms",
+        "Data Analytics",
+        "Risk Analytics",
+        "Credit Risk",
+        "Automation"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "6000804540",
+    "title": "Data Analyst",
+    "company": "Insight Global",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-12T12:46:12Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/6000804540",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "6000804540",
+      "is_relevant": false,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5998119869",
+    "title": "GIS Analyst - Data Solutions",
+    "company": "Azira",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-10T22:22:50Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5998119869",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5998119869",
+      "is_relevant": false,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Python",
+        "PySpark",
+        "SQL",
+        "AWS",
+        "GIS tools"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5996255177",
+    "title": "Salesforce Data & Reporting Analyst",
+    "company": "Cushman & Wakefield",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-09T22:16:01Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5996255177",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5996255177",
+      "is_relevant": false,
+      "seniority": "lead",
+      "work_mode": "unspecified",
+      "skills": [
+        "Salesforce",
+        "Data Analytics",
+        "Reporting",
+        "BI tools",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5996252513",
+    "title": "Data Analyst II",
+    "company": "MiQ",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-09T22:13:58Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5996252513",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5996252513",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "Data Science",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5995666089",
+    "title": "Data Analyst",
+    "company": "Danaher Corporation",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-09T12:44:10Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5995666089",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5995666089",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "Business Intelligence",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5994272064",
+    "title": "ANALYST DATA & INSIGHTS",
+    "company": "TE Connectivity",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-08T12:45:59Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5994272064",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5994272064",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "Business Intelligence",
+        "Data Insights",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5993596793",
+    "title": "Data Operation Analyst",
+    "company": "Acme Services Private Limited",
+    "location": "Richmond Town, Bangalore",
+    "created": "2026-12-08T00:28:53Z",
+    "salary_min": 1900000.0,
+    "salary_max": 2000000.0,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5993596793",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5993596793",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Python",
+        "SQL",
+        "ETL",
+        "Data pipelines",
+        "Data cleansing",
+        "Data validation"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5993508417",
+    "title": "Data Analyst-IDI-CSR COE",
+    "company": "Sattva Consulting",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-07T22:08:56Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5993508417",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5993508417",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5991319463",
+    "title": "Data Analyst- Finance",
+    "company": "Paytm",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-05T22:11:21Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5991319463",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5991319463",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "Finance",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5990728580",
+    "title": "Risk Analytics Consultant - Product & Valuation Control Analyst",
+    "company": "Wells Fargo",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-05T12:44:50Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5990728580",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5990728580",
+      "is_relevant": false,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Risk Analytics",
+        "Data Modeling",
+        "SQL",
+        "Statistical modeling"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5989807319",
+    "title": "Technical Business Analyst – Data & Digital",
+    "company": "Resmed",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-04T22:24:50Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5989807319",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5989807319",
+      "is_relevant": false,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "Business Analysis",
+        "SQL",
+        "Python",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5989783492",
+    "title": "Data Analyst",
+    "company": "India’s first online school",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-04T22:07:50Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5989783492",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5989783492",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "onsite",
+      "skills": [
+        "Data Analytics",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5988869388",
+    "title": "BI/Data Analyst - Power Platform",
+    "company": "Eurofins GSC IT DC",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-04T07:24:41Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5988869388",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5988869388",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "Business Intelligence",
+        "Power BI",
+        "SQL",
+        "Python",
+        "AI",
+        "Cloud platforms"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5987239980",
+    "title": "Data Analyst",
+    "company": "ascendion",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-03T09:43:44Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5987239980",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5987239980",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5987233012",
+    "title": "Sr. Data Analyst",
+    "company": "Time Hack Consulting",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-03T09:40:21Z",
+    "salary_min": 1200000.0,
+    "salary_max": 2000000.0,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5987233012",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5987233012",
+      "is_relevant": true,
+      "seniority": "senior",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "SQL",
+        "Python",
+        "Risk Analytics",
+        "Financial modeling",
+        "Regulatory reporting"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5986479610",
+    "title": "Data Visualization - Analyst",
+    "company": "JPMorganChase",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-02T22:25:57Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5986479610",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5986479610",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Visualization",
+        "SQL",
+        "Python",
+        "BI tools",
+        "Data modeling"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5986478519",
+    "title": "Engineering - Quant Research Development - PI Analytics- Analyst",
+    "company": "AQR Arbitrage",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-02T22:23:35Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5986478519",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5986478519",
+      "is_relevant": false,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Quantitative Research",
+        "Data Analytics",
+        "SQL",
+        "Python",
+        "Financial modeling"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5985833675",
+    "title": "Data Science Analyst - Cigna Healthcare",
+    "company": "The Cigna Group",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-02T12:45:09Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5985833675",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5985833675",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Science",
+        "AI",
+        "SQL",
+        "Python",
+        "Healthcare analytics"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5985725041",
+    "title": "Digital Quality Analyst - Web Analytics and Marketing Tags/Pixels",
+    "company": "Columbia Sportswear Company",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-02T10:29:57Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5985725041",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5985725041",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Web Analytics",
+        "Marketing tags",
+        "Data Analytics",
+        "SQL",
+        "Python"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5984919007",
+    "title": "Product Development Data Analyst and Client Reporting Specialist, Assistant Vice President",
+    "company": "State Street",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-01T22:41:19Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5984919007",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5984919007",
+      "is_relevant": true,
+      "seniority": "lead",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analytics",
+        "BI tools",
+        "Data warehousing",
+        "SQL",
+        "Python",
+        "Stakeholder management"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5983734064",
+    "title": "Data Analyst",
+    "company": "Smiths Detection",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-12-01T07:05:49Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5983734064",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5983734064",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Power BI",
+        "DAX",
+        "Power Query",
+        "SQL"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5983333533",
+    "title": "DATA ANALYST L3",
+    "company": "Wipro",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-30T18:17:20Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5983333533",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5983333533",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "SQL",
+        "Data Analysis",
+        "Data Modeling",
+        "Data Visualization"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5982300432",
+    "title": "Data Analyst",
+    "company": "IBM",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-29T09:41:51Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5982300432",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5982300432",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis",
+        "Data Validation",
+        "Data Preparation",
+        "Business Intelligence"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5979238099",
+    "title": "Data Analyst",
+    "company": "Zimmer Biomet",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-26T12:42:37Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5979238099",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5979238099",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5978647204",
+    "title": "Analyst - Data Engineer",
+    "company": "AstraZeneca",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-25T22:34:38Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5978647204",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5978647204",
+      "is_relevant": false,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Engineering",
+        "MLOps",
+        "AI",
+        "Machine Learning"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5975254354",
+    "title": "Blockchain Reference Data Analyst",
+    "company": "Lukka",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-22T22:25:15Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5975254354",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5975254354",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis",
+        "Blockchain",
+        "Data Science",
+        "Automation"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5973688210",
+    "title": "Analyst - Supply Chain Analytics",
+    "company": "WESCO",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-21T12:34:40Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5973688210",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5973688210",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Supply Chain Analytics",
+        "Data Analysis",
+        "Business Intelligence"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5973111570",
+    "title": "AI Data Analyst",
+    "company": "Rockwell Automation",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-20T22:34:58Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5973111570",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5973111570",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis",
+        "AI"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5972595057",
+    "title": "Data Analyst and Auditor Support - Environment Health and Safety",
+    "company": "3M",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-20T12:35:39Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5972595057",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5972595057",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "onsite",
+      "skills": [
+        "Data Analysis",
+        "Auditor Support",
+        "Environment Health and Safety"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5972408749",
+    "title": "Data Analyst",
+    "company": "Aditi Tech Consulting Private Limited",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-20T09:41:04Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5972408749",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5972408749",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Quality",
+        "SAP",
+        "Databricks",
+        "Data Migration",
+        "Data Validation"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5972370915",
+    "title": "Data Analyst",
+    "company": "Gururo",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-20T09:33:51Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5972370915",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5972370915",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis",
+        "Data Mining",
+        "Data Cleaning",
+        "Data Reporting",
+        "Database Design"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5970562569",
+    "title": "Data Science Analyst",
+    "company": "eBay",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-18T22:33:07Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5970562569",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5970562569",
+      "is_relevant": false,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Science",
+        "Machine Learning",
+        "AI"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5969568911",
+    "title": "Data Analyst",
+    "company": "Eurofins GSC IT DC",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-18T06:48:50Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5969568911",
+    "counted_as_relevant": true,
+    "llm_extraction": null
+  },
+  {
+    "id": "5967974292",
+    "title": "Business Analyst Data Analyst JobID JC0015828",
+    "company": "WLEN WorldJobs LLP",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-16T22:16:20Z",
+    "salary_min": 600000.0,
+    "salary_max": 600000.0,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5967974292",
+    "counted_as_relevant": false,
+    "llm_extraction": {
+      "posting_id": "5967974292",
+      "is_relevant": false,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Business Analysis",
+        "Azure Cloud",
+        "Data Analysis"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5966103129",
+    "title": "Analyst Planview Platform Data & Reporting",
+    "company": "Magna International",
+    "location": "Rameshnagar, Bangalore",
+    "created": "2026-11-14T22:31:45Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5966103129",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5966103129",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Reporting",
+        "Data Analysis",
+        "Planview Platform"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5965395340",
+    "title": "Sr. Data Research Analyst II",
+    "company": "RELX INC",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-14T12:32:14Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5965395340",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5965395340",
+      "is_relevant": true,
+      "seniority": "senior",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis",
+        "Data Science",
+        "AI",
+        "Research"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5964782207",
+    "title": "Finance and Strategy Data Analyst",
+    "company": "Stripe",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-13T22:28:07Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5964782207",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5964782207",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Finance",
+        "Strategy",
+        "Data Analysis"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5964774530",
+    "title": "Data Analyst",
+    "company": "Fam",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-13T22:20:16Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5964774530",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5964774530",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Analysis",
+        "Fintech",
+        "Payments"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5964769841",
+    "title": "Analyst, Data Governance & Reporting, Brio India",
+    "company": "Revantage",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-13T22:16:30Z",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5964769841",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5964769841",
+      "is_relevant": true,
+      "seniority": "unspecified",
+      "work_mode": "unspecified",
+      "skills": [
+        "Data Governance",
+        "Data Reporting",
+        "Finance"
+      ],
+      "pay_in_text": null
+    }
+  },
+  {
+    "id": "5964494066",
+    "title": "Clinical Data Analyst",
+    "company": "HyrHub",
+    "location": "Bangalore, Karnataka",
+    "created": "2026-11-13T18:33:17Z",
+    "salary_min": 700000.0,
+    "salary_max": 1500000.0,
+    "salary_is_predicted": false,
+    "url": "https://www.adzuna.in/details/5964494066",
+    "counted_as_relevant": true,
+    "llm_extraction": {
+      "posting_id": "5964494066",
+      "is_relevant": true,
+      "seniority": "mid",
+      "work_mode": "unspecified",
+      "skills": [
+        "Clinical Data Analysis",
+        "Life Sciences",
+        "Pharmaceutical",
+        "Statistics"
+      ],
+      "pay_in_text": null
+    }
+  }
+]

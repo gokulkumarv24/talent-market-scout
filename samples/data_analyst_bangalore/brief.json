@@ -1,0 +1,569 @@
+{
+  "request": {
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "country": "in",
+    "seniority": "any",
+    "work_mode": "any",
+    "currency": "INR"
+  },
+  "summary": "There are 36 Data Analyst postings in Bangalore from 35 distinct employers, with 10 postings (28%) active in the last 7 days. Median advertised pay is INR 16.0 lakh per year from the few postings that disclose compensation. Demand is spread across mid, senior, and lead levels, with AI and Business Intelligence emerging as key differentiators.",
+  "demand": {
+    "relevant_postings": 36,
+    "market_postings_available": 63,
+    "sample_truncated": false,
+    "postings_last_7_days": 10,
+    "postings_last_30_days": 36,
+    "median_age_days": 11.3,
+    "oldest_posting_days": 29,
+    "distinct_employers": 35,
+    "top_employers": [
+      {
+        "name": "Eurofins GSC IT DC",
+        "postings": 2
+      },
+      {
+        "name": "Target",
+        "postings": 1
+      },
+      {
+        "name": "Cisco",
+        "postings": 1
+      },
+      {
+        "name": "Stanley Black and Decker",
+        "postings": 1
+      },
+      {
+        "name": "Labcorp",
+        "postings": 1
+      }
+    ],
+    "work_mode_counts": {
+      "onsite": 2
+    },
+    "seniority_counts": {
+      "senior": 3,
+      "mid": 10,
+      "lead": 1
+    }
+  },
+  "compensation": {
+    "currency": "INR",
+    "period": "year",
+    "postings_with_pay": 3,
+    "disclosure_share": 0.083,
+    "median": 1600000.0,
+    "p25": 1350000.0,
+    "p75": 1775000.0,
+    "min": 1100000.0,
+    "max": 1950000.0,
+    "excluded_predicted": 0,
+    "excluded_outliers": 0,
+    "normalisation_notes": [
+      "All pay converted to annual INR, using the midpoint of each advertised range."
+    ],
+    "converted": null
+  },
+  "skills": [
+    {
+      "skill": "AI",
+      "postings": 4,
+      "share": 0.114,
+      "variants": [
+        "AI"
+      ],
+      "example_posting_ids": [
+        "5965395340",
+        "5973111570",
+        "5985833675"
+      ]
+    },
+    {
+      "skill": "Business Intelligence",
+      "postings": 4,
+      "share": 0.114,
+      "variants": [
+        "Business Intelligence"
+      ],
+      "example_posting_ids": [
+        "5982300432",
+        "5988869388",
+        "6002218969"
+      ]
+    },
+    {
+      "skill": "Finance",
+      "postings": 3,
+      "share": 0.086,
+      "variants": [
+        "Finance"
+      ],
+      "example_posting_ids": [
+        "5964769841",
+        "5964782207",
+        "5991319463"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "postings": 3,
+      "share": 0.086,
+      "variants": [
+        "SQL"
+      ],
+      "example_posting_ids": [
+        "5983734064",
+        "5993596793",
+        "6000805227"
+      ]
+    },
+    {
+      "skill": "Data Modeling",
+      "postings": 2,
+      "share": 0.057,
+      "variants": [
+        "Data Modeling",
+        "Data modeling"
+      ],
+      "example_posting_ids": [
+        "5986479610",
+        "6000805227"
+      ]
+    },
+    {
+      "skill": "Python",
+      "postings": 2,
+      "share": 0.057,
+      "variants": [
+        "Python"
+      ],
+      "example_posting_ids": [
+        "5993596793",
+        "6000805227"
+      ]
+    },
+    {
+      "skill": "Agile",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Agile"
+      ],
+      "example_posting_ids": [
+        "5973111570"
+      ]
+    },
+    {
+      "skill": "Auditor Support",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Auditor Support"
+      ],
+      "example_posting_ids": [
+        "5972595057"
+      ]
+    },
+    {
+      "skill": "Blockchain",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Blockchain"
+      ],
+      "example_posting_ids": [
+        "5975254354"
+      ]
+    },
+    {
+      "skill": "Clinical Data Analysis",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Clinical Data Analysis"
+      ],
+      "example_posting_ids": [
+        "5964494066"
+      ]
+    },
+    {
+      "skill": "Credit Risk",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Credit Risk"
+      ],
+      "example_posting_ids": [
+        "6000805227"
+      ]
+    },
+    {
+      "skill": "Data Cleaning",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Data Cleaning"
+      ],
+      "example_posting_ids": [
+        "6000805333"
+      ]
+    },
+    {
+      "skill": "Data cleansing",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Data cleansing"
+      ],
+      "example_posting_ids": [
+        "5993596793"
+      ]
+    },
+    {
+      "skill": "Data Governance",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Data Governance"
+      ],
+      "example_posting_ids": [
+        "5964769841"
+      ]
+    },
+    {
+      "skill": "Data pipelines",
+      "postings": 1,
+      "share": 0.029,
+      "variants": [
+        "Data pipelines"
+      ],
+      "example_posting_ids": [
+        "5993596793"
+      ]
+    }
+  ],
+  "insights": [
+    {
+      "dimension": "demand",
+      "statement": "36 relevant Data Analyst postings appeared in Bangalore over the last 30 days from 35 distinct employers, indicating steady demand across a broad employer base.",
+      "confidence": "High",
+      "supporting_postings": 36,
+      "fact_id": "demand.volume",
+      "basis": "36 relevant postings for Data Analyst in Bangalore in the last 30 days, from 35 distinct employers. (based on 36 postings)"
+    },
+    {
+      "dimension": "demand",
+      "statement": "10 of 36 postings (28%) were posted in the last 7 days with a median posting age of 11.3 days, showing active hiring momentum.",
+      "confidence": "High",
+      "supporting_postings": 36,
+      "fact_id": "demand.recency",
+      "basis": "10 of 36 postings (28%) were posted in the last 7 days; median posting age is 11.3 days. (based on 36 postings)"
+    },
+    {
+      "dimension": "compensation",
+      "statement": "Only 3 of 36 postings (8%) disclose pay, suggesting most employers do not publish salary ranges publicly.",
+      "confidence": "High",
+      "supporting_postings": 36,
+      "fact_id": "comp.disclosure",
+      "basis": "3 of 36 relevant postings (8%) disclose pay. (based on 36 postings)"
+    },
+    {
+      "dimension": "compensation",
+      "statement": "Median advertised pay is INR 16.0 lakh per year, with the middle 50% of disclosed salaries ranging from INR 13.5 lakh to INR 17.8 lakh (directional, based on 3 postings).",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "fact_id": "comp.range",
+      "basis": "Median advertised pay is INR 16.0 lakh per year; the middle 50% range is INR 13.5 lakh to INR 17.8 lakh (from 3 postings that disclose pay). (thin evidence (3 postings))"
+    },
+    {
+      "dimension": "demand",
+      "statement": "Among 14 postings indicating seniority, 10 are mid-level, 3 are senior, and 1 is lead, showing the market is predominantly mid-level focused.",
+      "confidence": "Medium",
+      "supporting_postings": 14,
+      "fact_id": "demand.seniority",
+      "basis": "Seniority mix across 14 postings that indicate it: 10 mid, 3 senior, 1 lead. (moderate sample (14 postings))"
+    },
+    {
+      "dimension": "skills",
+      "statement": "AI is requested in 4 of 35 analyzed postings (11%), indicating growing demand for AI-enhanced analytics capabilities.",
+      "confidence": "Low",
+      "supporting_postings": 4,
+      "fact_id": "skills.ai",
+      "basis": "AI is requested in 4 of 35 analysed postings (11%). (thin evidence (4 postings))"
+    },
+    {
+      "dimension": "skills",
+      "statement": "Business Intelligence appears in 4 of 35 postings (11%), making it a key technical differentiator for candidates.",
+      "confidence": "Low",
+      "supporting_postings": 4,
+      "fact_id": "skills.business_intelligence",
+      "basis": "Business Intelligence is requested in 4 of 35 analysed postings (11%). (thin evidence (4 postings))"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "title_rationale": "Data Analyst is the most common advertised title, used by 13 distinct employers, making it the standard market designation.",
+    "salary_band": null,
+    "lead_skills": [
+      "AI",
+      "Business Intelligence",
+      "Finance",
+      "SQL",
+      "Data Modeling",
+      "Python"
+    ],
+    "notes": [
+      "Only 3 postings disclose pay; a band needs at least 5."
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Favourable",
+    "reason": "Low demand volume (36 postings) combined with 35 distinct employers competing for talent creates a favourable market where candidates have leverage and standard pay remains competitive.",
+    "signals": [
+      "low demand volume (36 postings)",
+      "35 distinct employers competing"
+    ]
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "plan_review": null,
+    "search_plan": {
+      "title_variants": [
+        "Data Analyst",
+        "Business Data Analyst",
+        "Analytics Analyst",
+        "Data Analyst - Business Intelligence",
+        "Reporting Analyst"
+      ],
+      "broader_titles": [],
+      "where": "Bangalore",
+      "broader_where": "",
+      "country": "in",
+      "max_days_old": 30,
+      "target_postings": 150,
+      "exclude_keywords": [
+        "senior",
+        "lead",
+        "manager",
+        "head",
+        "director",
+        "chief",
+        "principal"
+      ],
+      "rationale": "Targeting Data Analyst roles in Bangalore city with common title variants to capture the full market while excluding seniority markers that would narrow the scope beyond \"any\" level."
+    },
+    "search_attempts": [
+      {
+        "attempt": 0,
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 63,
+        "returned": 50,
+        "new_unique": 50,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Business Data Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 2,
+        "returned": 2,
+        "new_unique": 1,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Analytics Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 20,
+        "returned": 20,
+        "new_unique": 20,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Data Analyst - Business Intelligence",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 0,
+        "returned": 0,
+        "new_unique": 0,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 2,
+        "max_days_old": 30,
+        "total_available": 63,
+        "returned": 13,
+        "new_unique": 12,
+        "error": null,
+        "caller": "fallback"
+      }
+    ],
+    "broaden_retries_used": 0,
+    "postings_fetched": 83,
+    "postings_relevant": 36,
+    "postings_analysed": 44,
+    "batches": 2,
+    "failed_batches": 0,
+    "sufficient_data": true,
+    "assumptions": [
+      "seniority: any",
+      "work_mode: any",
+      "currency: INR (India's local currency)",
+      "Removed 3 duplicate ads (same title, employer and location under different ids).",
+      "Pay is reported as annual INR, the currency of the postings."
+    ],
+    "warnings": [
+      "Batch 1: the LLM skipped 1 of 20 postings.",
+      "Dropped 82 LLM-extracted skills that do not appear in the posting text (inferred, not stated)."
+    ],
+    "data_source": "Adzuna Jobs API (https://developer.adzuna.com)",
+    "models": [
+      "local:auto"
+    ],
+    "generated_at": "2026-12-13T17:19:31+05:30"
+  },
+  "evidence": [
+    {
+      "id": "6002220974",
+      "title": "Data Analyst",
+      "company": "Target",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-13T12:48:43Z",
+      "url": "https://www.adzuna.in/details/6002220974"
+    },
+    {
+      "id": "6002218969",
+      "title": "Data Analyst",
+      "company": "Cisco",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-13T12:45:28Z",
+      "url": "https://www.adzuna.in/details/6002218969"
+    },
+    {
+      "id": "6000814523",
+      "title": "Sr. Data Analyst",
+      "company": "Stanley Black and Decker",
+      "location": "Koramangala, Bangalore",
+      "created": "2026-12-12T12:47:34Z",
+      "url": "https://www.adzuna.in/details/6000814523"
+    },
+    {
+      "id": "6000805333",
+      "title": "Clinical Data Analyst II",
+      "company": "Labcorp",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T12:46:18Z",
+      "url": "https://www.adzuna.in/details/6000805333"
+    },
+    {
+      "id": "6000805227",
+      "title": "Data Analyst",
+      "company": "Kyndryl",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-12T12:46:17Z",
+      "url": "https://www.adzuna.in/details/6000805227"
+    },
+    {
+      "id": "5996252513",
+      "title": "Data Analyst II",
+      "company": "MiQ",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-09T22:13:58Z",
+      "url": "https://www.adzuna.in/details/5996252513"
+    },
+    {
+      "id": "5995666089",
+      "title": "Data Analyst",
+      "company": "Danaher Corporation",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-09T12:44:10Z",
+      "url": "https://www.adzuna.in/details/5995666089"
+    },
+    {
+      "id": "5994272064",
+      "title": "ANALYST DATA & INSIGHTS",
+      "company": "TE Connectivity",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-08T12:45:59Z",
+      "url": "https://www.adzuna.in/details/5994272064"
+    },
+    {
+      "id": "5993596793",
+      "title": "Data Operation Analyst",
+      "company": "Acme Services Private Limited",
+      "location": "Richmond Town, Bangalore",
+      "created": "2026-12-08T00:28:53Z",
+      "url": "https://www.adzuna.in/details/5993596793"
+    },
+    {
+      "id": "5993508417",
+      "title": "Data Analyst-IDI-CSR COE",
+      "company": "Sattva Consulting",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-07T22:08:56Z",
+      "url": "https://www.adzuna.in/details/5993508417"
+    },
+    {
+      "id": "5991319463",
+      "title": "Data Analyst- Finance",
+      "company": "Paytm",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-05T22:11:21Z",
+      "url": "https://www.adzuna.in/details/5991319463"
+    },
+    {
+      "id": "5989783492",
+      "title": "Data Analyst",
+      "company": "India’s first online school",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-04T22:07:50Z",
+      "url": "https://www.adzuna.in/details/5989783492"
+    },
+    {
+      "id": "5988869388",
+      "title": "BI/Data Analyst - Power Platform",
+      "company": "Eurofins GSC IT DC",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-04T07:24:41Z",
+      "url": "https://www.adzuna.in/details/5988869388"
+    },
+    {
+      "id": "5987239980",
+      "title": "Data Analyst",
+      "company": "ascendion",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-03T09:43:44Z",
+      "url": "https://www.adzuna.in/details/5987239980"
+    },
+    {
+      "id": "5987233012",
+      "title": "Sr. Data Analyst",
+      "company": "Time Hack Consulting",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-03T09:40:21Z",
+      "url": "https://www.adzuna.in/details/5987233012"
+    }
+  ]
+}

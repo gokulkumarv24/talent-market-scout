@@ -1,0 +1,16 @@
+intake: Request received; loaded saved preferences {'country': 'in'}
+assess_request: Request is ambiguous: 'Engineer' is an umbrella term - the discipline (software, civil, mechanical, electrical, etc.) is unspecified; 'Texas' is a large region with several major job markets - unclear whether the user wants statewide data or a specific city/metro
+clarify: Answers recorded
+assess_request: Request is clear
+plan_search: Search plan: ['Software Engineer', 'Software Developer', 'Backend Engineer', 'Frontend Engineer', 'Full Stack Developer'] in 'Austin, TX' (us), last 30 days, target 150
+fetch_postings: Called search_jobs 5x ('Software Engineer' p1, 'Software Developer' p1, 'Backend Engineer' p1, 'Frontend Engineer' p1, 'Software Engineer' p2); 156 new postings; 144 relevant so far
+prepare_analysis: Prepared 144 unique relevant postings (12 reposts removed)
+analyse_batch: Batch 0: extracted 25/25 postings
+analyse_batch: Batch 1: extracted 25/25 postings
+analyse_batch: Batch 2: extracted 25/25 postings
+analyse_batch: Batch 3: extracted 25/25 postings
+analyse_batch: Batch 5: extracted 19/19 postings
+analyse_batch: Batch 4: extracted 25/25 postings
+aggregate: Computed market statistics; outlook Hard to fill
+write_brief: Brief written
+remember_preferences: Saved preferences for next time

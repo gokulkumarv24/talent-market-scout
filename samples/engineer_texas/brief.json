@@ -1,0 +1,611 @@
+{
+  "request": {
+    "role": "Software Engineer",
+    "location": "Austin, TX",
+    "country": "us",
+    "seniority": "any",
+    "work_mode": "any",
+    "currency": "USD"
+  },
+  "summary": "There are 129 active Software Engineer postings in Austin from 63 distinct employers, with median advertised pay of USD 169,050 and 60% of level-stated roles at senior or lead level. AI, Java, and Software architecture are the most requested skills, appearing in 12%, 5%, and 5% of postings respectively. The market is rated Hard to fill due to high demand volume and 63 employers competing for talent.",
+  "demand": {
+    "relevant_postings": 129,
+    "market_postings_available": 406,
+    "sample_truncated": true,
+    "postings_last_7_days": 99,
+    "postings_last_30_days": 129,
+    "median_age_days": 2.4,
+    "oldest_posting_days": 25,
+    "distinct_employers": 63,
+    "top_employers": [
+      {
+        "name": "Oracle",
+        "postings": 26
+      },
+      {
+        "name": "Visa",
+        "postings": 12
+      },
+      {
+        "name": "Amazon",
+        "postings": 9
+      },
+      {
+        "name": "Cisco",
+        "postings": 5
+      },
+      {
+        "name": "York Spaces Systems",
+        "postings": 4
+      }
+    ],
+    "work_mode_counts": {
+      "remote": 7,
+      "hybrid": 5,
+      "onsite": 5
+    },
+    "seniority_counts": {
+      "senior": 47,
+      "mid": 46,
+      "lead": 30,
+      "entry": 6
+    }
+  },
+  "compensation": {
+    "currency": "USD",
+    "period": "year",
+    "postings_with_pay": 44,
+    "disclosure_share": 0.341,
+    "median": 169050.0,
+    "p25": 149862.0,
+    "p75": 188250.0,
+    "min": 55000.0,
+    "max": 371176.0,
+    "excluded_predicted": 85,
+    "excluded_outliers": 0,
+    "normalisation_notes": [
+      "All pay converted to annual USD, using the midpoint of each advertised range.",
+      "1 salaries were read from the posting text (no structured salary field).",
+      "85 Adzuna-estimated salaries excluded (estimates, not disclosures)."
+    ],
+    "converted": null
+  },
+  "skills": [
+    {
+      "skill": "AI",
+      "postings": 15,
+      "share": 0.116,
+      "variants": [
+        "AI"
+      ],
+      "example_posting_ids": [
+        "5970130327",
+        "5972945866",
+        "5981891270"
+      ]
+    },
+    {
+      "skill": "Java",
+      "postings": 7,
+      "share": 0.054,
+      "variants": [
+        "Java"
+      ],
+      "example_posting_ids": [
+        "5981247370",
+        "5988264055",
+        "5989786559"
+      ]
+    },
+    {
+      "skill": "QA",
+      "postings": 6,
+      "share": 0.047,
+      "variants": [
+        "QA"
+      ],
+      "example_posting_ids": [
+        "5999928531",
+        "5999928581",
+        "6000390895"
+      ]
+    },
+    {
+      "skill": "Software architecture",
+      "postings": 6,
+      "share": 0.047,
+      "variants": [
+        "Software architecture"
+      ],
+      "example_posting_ids": [
+        "5999928531",
+        "5999928581",
+        "6000390895"
+      ]
+    },
+    {
+      "skill": "AWS",
+      "postings": 5,
+      "share": 0.039,
+      "variants": [
+        "AWS",
+        "Amazon Web Services (AWS)"
+      ],
+      "example_posting_ids": [
+        "5981247370",
+        "5995877229",
+        "5995879378"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "postings": 5,
+      "share": 0.039,
+      "variants": [
+        "SQL"
+      ],
+      "example_posting_ids": [
+        "5981197101",
+        "5981247370",
+        "5999928661"
+      ]
+    },
+    {
+      "skill": "Generative AI",
+      "postings": 4,
+      "share": 0.031,
+      "variants": [
+        "Generative AI"
+      ],
+      "example_posting_ids": [
+        "6000452337",
+        "6001433401",
+        "6001449943"
+      ]
+    },
+    {
+      "skill": "Security",
+      "postings": 4,
+      "share": 0.031,
+      "variants": [
+        "Security"
+      ],
+      "example_posting_ids": [
+        "5975852240",
+        "5999600918",
+        "5999905957"
+      ]
+    },
+    {
+      "skill": "cloud-native",
+      "postings": 3,
+      "share": 0.023,
+      "variants": [
+        "Cloud-native",
+        "cloud-native"
+      ],
+      "example_posting_ids": [
+        "5998545109",
+        "5998555187",
+        "6001443778"
+      ]
+    },
+    {
+      "skill": "Google Cloud",
+      "postings": 3,
+      "share": 0.023,
+      "variants": [
+        "GCP",
+        "Google Cloud",
+        "Google Cloud Platform"
+      ],
+      "example_posting_ids": [
+        "5981247370",
+        "5998545109",
+        "5998555187"
+      ]
+    },
+    {
+      "skill": "Microservices",
+      "postings": 3,
+      "share": 0.023,
+      "variants": [
+        "Microservices",
+        "microservices"
+      ],
+      "example_posting_ids": [
+        "5981247370",
+        "5994795629",
+        "5998116728"
+      ]
+    },
+    {
+      "skill": "Observability",
+      "postings": 3,
+      "share": 0.023,
+      "variants": [
+        "Observability",
+        "observability"
+      ],
+      "example_posting_ids": [
+        "5983861150",
+        "5983861465",
+        "5998116728"
+      ]
+    },
+    {
+      "skill": "Python",
+      "postings": 3,
+      "share": 0.023,
+      "variants": [
+        "Python"
+      ],
+      "example_posting_ids": [
+        "5981247370",
+        "5994795629",
+        "5999928661"
+      ]
+    },
+    {
+      "skill": "SDET",
+      "postings": 3,
+      "share": 0.023,
+      "variants": [
+        "SDET"
+      ],
+      "example_posting_ids": [
+        "5999247402",
+        "5999247731",
+        "5999249844"
+      ]
+    },
+    {
+      "skill": ".NET",
+      "postings": 2,
+      "share": 0.016,
+      "variants": [
+        ".NET"
+      ],
+      "example_posting_ids": [
+        "5998411721",
+        "6000450672"
+      ]
+    }
+  ],
+  "insights": [
+    {
+      "dimension": "demand",
+      "statement": "129 relevant postings for Software Engineer in Austin, TX in the last 30 days from 63 distinct employers indicates strong demand.",
+      "confidence": "High",
+      "supporting_postings": 129,
+      "fact_id": "demand.volume",
+      "basis": "129 relevant postings for Software Engineer in Austin, TX in the last 30 days, from 63 distinct employers. The jobs API lists 406 matching postings in total; these are the most recent ones. (based on 129 postings)"
+    },
+    {
+      "dimension": "compensation",
+      "statement": "Median advertised pay is USD 169,050 per year, with the middle 50% range from USD 149,862 to USD 188,250, signaling competitive compensation.",
+      "confidence": "High",
+      "supporting_postings": 44,
+      "fact_id": "comp.range",
+      "basis": "Median advertised pay is USD 169,050 per year; the middle 50% range is USD 149,862 to USD 188,250 (from 44 postings that disclose pay). (based on 44 postings)"
+    },
+    {
+      "dimension": "skills",
+      "statement": "AI is requested in 15 of 129 postings (12%), making it the most requested skill in this market.",
+      "confidence": "High",
+      "supporting_postings": 15,
+      "fact_id": "skills.ai",
+      "basis": "AI is requested in 15 of 129 analysed postings (12%). (based on 129 postings)"
+    },
+    {
+      "dimension": "demand",
+      "statement": "60% of the 129 postings that indicate seniority are senior or lead roles (47 senior, 30 lead), suggesting a preference for experienced engineers.",
+      "confidence": "High",
+      "supporting_postings": 129,
+      "fact_id": "demand.seniority",
+      "basis": "Seniority mix across 129 postings that indicate it: 47 senior, 46 mid, 30 lead, 6 entry. (based on 129 postings)"
+    },
+    {
+      "dimension": "demand",
+      "statement": "Oracle (26 postings), Visa (12), and Amazon (9) are top hiring employers, with the top 5 accounting for 43% of postings, showing concentrated hiring activity.",
+      "confidence": "High",
+      "supporting_postings": 129,
+      "fact_id": "demand.employers",
+      "basis": "Top hiring employers: Oracle (26), Visa (12), Amazon (9), Cisco (5), York Spaces Systems (4). The top 5 account for 43% of postings. (based on 129 postings)"
+    },
+    {
+      "dimension": "compensation",
+      "statement": "44 of 129 postings (34%) disclose pay, providing transparency but also indicating many roles may have undisclosed compensation.",
+      "confidence": "High",
+      "supporting_postings": 129,
+      "fact_id": "comp.disclosure",
+      "basis": "44 of 129 relevant postings (34%) disclose pay. (based on 129 postings)"
+    },
+    {
+      "dimension": "skills",
+      "statement": "Java is requested in 7 of 129 postings (5%), making it one of the more commonly cited technical skills alongside AI and Software architecture.",
+      "confidence": "Medium",
+      "supporting_postings": 7,
+      "fact_id": "skills.java",
+      "basis": "Java is requested in 7 of 129 analysed postings (5%). (moderate sample (129 postings))"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Senior Software Engineer",
+    "title_rationale": "Senior Software Engineer is the most common advertised title, used by 11 distinct employers, making it the standard market title.",
+    "salary_band": {
+      "low": 149862.0,
+      "high": 188250.0,
+      "currency": "USD",
+      "period": "year",
+      "basis": "Middle 50% (P25 to P75) of 44 postings that disclose pay; median USD 169,050.",
+      "converted_low": null,
+      "converted_high": null,
+      "converted_currency": null
+    },
+    "lead_skills": [
+      "AI",
+      "Java",
+      "Software architecture",
+      "AWS",
+      "SQL"
+    ],
+    "notes": []
+  },
+  "hiring_outlook": {
+    "rating": "Hard to fill",
+    "reason": "High demand volume (406 postings listed) combined with 63 distinct employers competing and 60% of level-stated roles at senior or lead level creates a Hard to fill market.",
+    "signals": [
+      "high demand volume (406 postings listed)",
+      "63 distinct employers competing",
+      "60% of the 129 postings that state a level are senior or lead"
+    ]
+  },
+  "run_notes": {
+    "questions_asked": [
+      {
+        "round": 1,
+        "question": "Which kind of engineer: software, civil, mechanical or electrical?",
+        "answer": "Software engineer"
+      },
+      {
+        "round": 1,
+        "question": "All of Texas statewide, or a specific city like Austin, Dallas or Houston?",
+        "answer": "Austin"
+      }
+    ],
+    "plan_review": null,
+    "search_plan": {
+      "title_variants": [
+        "Software Engineer",
+        "Software Developer",
+        "Backend Engineer",
+        "Frontend Engineer",
+        "Full Stack Developer"
+      ],
+      "broader_titles": [],
+      "where": "Austin, TX",
+      "broader_where": "",
+      "country": "us",
+      "max_days_old": 30,
+      "target_postings": 150,
+      "exclude_keywords": [
+        "civil",
+        "mechanical",
+        "electrical"
+      ],
+      "rationale": "Targeting Austin's tech hub with common software engineering titles while excluding other engineering disciplines."
+    },
+    "search_attempts": [
+      {
+        "attempt": 0,
+        "what": "Software Engineer",
+        "where": "Austin, TX",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 406,
+        "returned": 50,
+        "new_unique": 50,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Software Developer",
+        "where": "Austin, TX",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 70,
+        "returned": 50,
+        "new_unique": 44,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Backend Engineer",
+        "where": "Austin, TX",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 14,
+        "returned": 14,
+        "new_unique": 13,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Frontend Engineer",
+        "where": "Austin, TX",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 30,
+        "total_available": 6,
+        "returned": 6,
+        "new_unique": 6,
+        "error": null,
+        "caller": "model"
+      },
+      {
+        "attempt": 0,
+        "what": "Software Engineer",
+        "where": "Austin, TX",
+        "country": "us",
+        "page": 2,
+        "max_days_old": 30,
+        "total_available": 406,
+        "returned": 50,
+        "new_unique": 43,
+        "error": null,
+        "caller": "fallback"
+      }
+    ],
+    "broaden_retries_used": 0,
+    "postings_fetched": 156,
+    "postings_relevant": 129,
+    "postings_analysed": 144,
+    "batches": 6,
+    "failed_batches": 0,
+    "sufficient_data": true,
+    "assumptions": [
+      "seniority: any",
+      "work_mode: any",
+      "currency: USD",
+      "Removed 12 duplicate ads (same title, employer and location under different ids).",
+      "Pay is reported as annual USD, the currency of the postings."
+    ],
+    "warnings": [
+      "Dropped 196 LLM-extracted skills that do not appear in the posting text (inferred, not stated)."
+    ],
+    "data_source": "Adzuna Jobs API (https://developer.adzuna.com)",
+    "models": [
+      "local:auto"
+    ],
+    "generated_at": "2026-12-13T17:25:20+05:30"
+  },
+  "evidence": [
+    {
+      "id": "6002443309",
+      "title": "Senior Platform Software Engineer",
+      "company": "Oracle Corporation",
+      "location": "Austin, Travis County",
+      "created": "2026-12-13T06:35:11Z",
+      "url": "https://www.adzuna.com/details/6002443309"
+    },
+    {
+      "id": "6002442420",
+      "title": "Senior Software Engineer, AI Compute Scheduling",
+      "company": "NVIDIA",
+      "location": "Austin, Travis County",
+      "created": "2026-12-13T06:34:35Z",
+      "url": "https://www.adzuna.com/details/6002442420"
+    },
+    {
+      "id": "6002350218",
+      "title": "Software Development Engineer II, Amazon Flex, Last Mile - UTX",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "created": "2026-12-13T05:27:38Z",
+      "url": "https://www.adzuna.com/land/ad/6002350218"
+    },
+    {
+      "id": "6002289368",
+      "title": "Senior Software Engineer-Full Stack",
+      "company": "Cloudera",
+      "location": "Austin, Travis County",
+      "created": "2026-12-13T04:37:57Z",
+      "url": "https://www.adzuna.com/details/6002289368"
+    },
+    {
+      "id": "6002285511",
+      "title": "Software Engineer, Infrastructure",
+      "company": "Neuralink",
+      "location": "Austin, Travis County",
+      "created": "2026-12-13T04:05:50Z",
+      "url": "https://www.adzuna.com/details/6002285511"
+    },
+    {
+      "id": "6001449944",
+      "title": "Lead Principal Application Software Engineer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:54:07Z",
+      "url": "https://www.adzuna.com/details/6001449944"
+    },
+    {
+      "id": "6001449943",
+      "title": "Principal Platform Software Engineer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:54:07Z",
+      "url": "https://www.adzuna.com/details/6001449943"
+    },
+    {
+      "id": "6001449718",
+      "title": "Senior Platform Software Engineer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:53:58Z",
+      "url": "https://www.adzuna.com/details/6001449718"
+    },
+    {
+      "id": "6001449695",
+      "title": "Principal Application Software Engineer- Oracle Health",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:53:58Z",
+      "url": "https://www.adzuna.com/details/6001449695"
+    },
+    {
+      "id": "6001449624",
+      "title": "Senior Software Engineer, Core Infrastructure",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:53:56Z",
+      "url": "https://www.adzuna.com/details/6001449624"
+    },
+    {
+      "id": "6001443778",
+      "title": "Senior Software Engineer - Confluent, Product Security Access Management",
+      "company": "IBM",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:50:25Z",
+      "url": "https://www.adzuna.com/details/6001443778"
+    },
+    {
+      "id": "6001439415",
+      "title": "Associate Software Engineer",
+      "company": "Fortive Corporation",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:47:20Z",
+      "url": "https://www.adzuna.com/details/6001439415"
+    },
+    {
+      "id": "6001433401",
+      "title": "GPS HST Software Engineer III",
+      "company": "Deloitte",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:43:46Z",
+      "url": "https://www.adzuna.com/details/6001433401"
+    },
+    {
+      "id": "6001430962",
+      "title": "Software Engineering Technical Leader (Remote), Splunk Unified Dashboard",
+      "company": "Cisco",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:41:41Z",
+      "url": "https://www.adzuna.com/details/6001430962"
+    },
+    {
+      "id": "6001430944",
+      "title": "Sr. Software Engineer",
+      "company": "Cisco",
+      "location": "Tarrytown, Travis County",
+      "created": "2026-12-12T11:41:40Z",
+      "url": "https://www.adzuna.com/details/6001430944"
+    }
+  ]
+}

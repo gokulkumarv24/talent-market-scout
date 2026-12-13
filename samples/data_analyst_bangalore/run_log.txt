@@ -1,0 +1,10 @@
+intake: Request received
+assess_request: Request is clear
+plan_search: Search plan: ['Data Analyst', 'Business Data Analyst', 'Analytics Analyst', 'Data Analyst - Business Intelligence', 'Reporting Analyst'] in 'Bangalore' (in), last 30 days, target 150
+fetch_postings: Called search_jobs 5x ('Data Analyst' p1, 'Business Data Analyst' p1, 'Analytics Analyst' p1, 'Data Analyst - Business Intelligence' p1, 'Data Analyst' p2); 83 new postings; 45 relevant so far
+prepare_analysis: Prepared 45 unique relevant postings (3 reposts removed)
+analyse_batch: Batch 1: extracted 19/20 postings
+analyse_batch: Batch 0: extracted 25/25 postings
+aggregate: Computed market statistics; outlook Favourable
+write_brief: Brief written
+remember_preferences: Saved preferences for next time

@@ -1,0 +1,16 @@
+{
+  "request": "Engineer, Texas",
+  "clarifying_questions": [
+    {
+      "round": 1,
+      "question": "Which kind of engineer: software, civil, mechanical or electrical?",
+      "answer": "Software engineer"
+    },
+    {
+      "round": 1,
+      "question": "All of Texas statewide, or a specific city like Austin, Dallas or Houston?",
+      "answer": "Austin"
+    }
+  ],
+  "plan_review": null
+}
