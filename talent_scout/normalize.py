@@ -349,3 +349,30 @@ def currency_mentioned(text: str, code: str) -> bool:
         elif word in text:
             return True
     return False
+
+
+# ---------------------------------------------------------------------------
+# Generic "skills"
+# ---------------------------------------------------------------------------
+
+_FILLER = {
+    "development", "developer", "engineering", "engineer", "analysis", "analyst", "analytics", "programming",
+    "coding", "software", "technology", "technical", "skills", "skill", "experience", "knowledge", "it",
+    "solutions", "systems", "automation", "infrastructure", "cloud", "platform", "computer", "science",
+    "management", "work", "working", "ability", "strong", "good", "excellent", "and", "of", "in", "the",
+}
+
+
+def is_generic_skill(skill: str, role: str | None) -> bool:
+    """True for 'skills' that only restate the role or are filler (no concrete tool or method).
+
+    'software development' for a Software Engineer, 'data analysis' for a Data Analyst,
+    'cloud infrastructure', 'automation': every word is a role word or a filler word.
+    Real skills ('Python', 'Power BI', 'Stakeholder management', 'CI/CD') keep at least one
+    concrete word and pass.
+    """
+    words = re.findall(r"[a-z0-9+#]+", skill.lower())
+    if not words:
+        return True
+    role_words = set(re.findall(r"[a-z0-9+#]+", (role or "").lower()))
+    return all(w in _FILLER or w in role_words for w in words)

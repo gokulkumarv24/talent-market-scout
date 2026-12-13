@@ -135,3 +135,18 @@ def test_tracking_params_and_app_id_are_stripped_from_links():
     url = "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=14769563"
     assert clean_url(url) == "https://www.adzuna.in/details/6002220974"
     assert clean_url("https://x.test/a?id=5&utm_source=1") == "https://x.test/a?id=5"
+
+
+@pytest.mark.parametrize("skill,role,generic", [
+    ("software development", "Software Engineer", True),
+    ("Cloud infrastructure", "Software Engineer", True),
+    ("data analysis", "Data Analyst", True),
+    ("data analysis", "Software Engineer", False),
+    ("Python", "Data Analyst", False),
+    ("Stakeholder management", "Data Analyst", False),
+    ("CI/CD", "Software Engineer", False),
+])
+def test_generic_skills_are_filtered(skill, role, generic):
+    from talent_scout.normalize import is_generic_skill
+
+    assert is_generic_skill(skill, role) is generic

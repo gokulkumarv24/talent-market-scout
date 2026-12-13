@@ -17,7 +17,14 @@ from .config import (
     MEDIUM_CONFIDENCE_MIN_POSTINGS,
     SALARY_SPREAD_MIXED,
 )
-from .normalize import aggregate_skills, dictionary_skills, normalise_pay, percentile, top_employers
+from .normalize import (
+    aggregate_skills,
+    dictionary_skills,
+    is_generic_skill,
+    normalise_pay,
+    percentile,
+    top_employers,
+)
 from .schemas import (
     BatchResult,
     CompensationStats,
@@ -204,7 +211,7 @@ def compute_market(
             variants=sorted(a.variants)[:6],
             example_posting_ids=sorted(a.postings)[:3],
         )
-        for a in skill_aggs[:TOP_SKILLS]
+        for a in [a for a in skill_aggs if not is_generic_skill(a.canonical, request.role)][:TOP_SKILLS]
     ]
 
     # 5. Titles actually used by employers (for the title recommendation)
