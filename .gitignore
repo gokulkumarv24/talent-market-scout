@@ -21,3 +21,6 @@ runs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Demo video build output (uploaded separately, not committed)
+demo/
