@@ -418,3 +418,34 @@ def top_normalised_titles(postings: list[Posting], n: int = 6) -> list[tuple[str
         display[key][title] += 1
     ranked = sorted(employers.items(), key=lambda kv: (-len(kv[1]), kv[0]))
     return [(display[k].most_common(1)[0][0], len(v)) for k, v in ranked[:n]]
+
+
+# ---------------------------------------------------------------------------
+# Grounding: is an extracted skill actually written in the posting?
+# ---------------------------------------------------------------------------
+
+_ALIASES_BY_CANONICAL: dict[str, set[str]] = defaultdict(set)
+for _k, _v in SKILL_ALIASES.items():
+    _ALIASES_BY_CANONICAL[skill_key(_v)].add(_k)
+
+
+def skill_in_text(skill: str, text: str) -> bool:
+    """True if the skill (or a known spelling of it) appears in the text.
+
+    Used to drop skills the LLM inferred rather than read ("a data analyst surely needs
+    SQL"): every counted skill must be traceable to the posting. Comparison uses the same
+    squashed keys as skill merging, so 'Power BI' matches 'PowerBI' and 'PostgreSQL'
+    matches 'Postgres'. Aliases shorter than 3 characters (ml, js, go, r) need a whole word.
+    """
+    squashed = skill_key(text)
+    words = set(re.findall(r"[a-z0-9+#]+", (text or "").lower()))
+    key = skill_key(skill)
+    if key and len(key) >= 3 and key in squashed:
+        return True
+    canonical = canonical_skill_key(skill)
+    for alias in _ALIASES_BY_CANONICAL.get(canonical, set()) | {canonical}:
+        if len(alias) >= 3 and alias in squashed:
+            return True
+        if len(alias) < 3 and alias in words:
+            return True
+    return bool(key) and len(key) < 3 and key in words

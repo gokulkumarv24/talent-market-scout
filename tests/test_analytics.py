@@ -41,3 +41,18 @@ def test_titles_are_normalised_and_ranked_by_distinct_employers():
     ranked = top_normalised_titles(reposts + spread)
     assert ranked[0] == ("Software Engineer", 5)  # 5 employers beat 11 ads from one employer
     assert ("Engineer II", 1) in ranked
+
+
+def test_skills_the_llm_inferred_but_the_ad_never_states_are_dropped():
+    from talent_scout.schemas import BatchResult, PostingExtraction
+
+    posts = [Posting(id=str(i), title="Data Analyst", company=f"Co {i}", location="Bangalore",
+                     description="Build dashboards in PowerBI for the finance team.",
+                     created=NOW.isoformat()) for i in range(12)]
+    ex = [PostingExtraction(posting_id=p.id, is_relevant=True, skills=["Power BI", "SQL", "Python"]) for p in posts]
+    m = compute_market(request=HiringRequest(role="Data Analyst", location="Bangalore"), postings=posts,
+                       batch_results=[BatchResult(batch_id=0, posting_ids=[p.id for p in posts], extractions=ex)],
+                       currency="INR", max_days_old=30, broadened=False, now=NOW)
+    skills = {s.skill: s.postings for s in m.skills}
+    assert skills == {"Power BI": 12}  # SQL and Python were inferred, not written
+    assert any("Dropped 24 LLM-extracted skills" in w for w in m.warnings)

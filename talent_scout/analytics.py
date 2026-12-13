@@ -24,6 +24,7 @@ from .normalize import (
     is_generic_skill,
     normalise_pay,
     percentile,
+    skill_in_text,
     top_employers,
 )
 from .schemas import (
@@ -204,10 +205,20 @@ def compute_market(
     n_analysed = len(analysed)
     # Skills per posting = what the LLM extracted + known skills written verbatim in the
     # title/snippet (a deterministic scan that catches what the model misses).
-    skill_aggs = aggregate_skills({
-        p.id: list(extractions[p.id].skills) + dictionary_skills(f"{p.title}\n{p.description}")
-        for p in analysed
-    })
+    # LLM skills are kept only if they are written in the posting (grounding), so every
+    # skill count traces back to ad text; inferred skills are counted and reported.
+    per_posting: dict[str, list[str]] = {}
+    ungrounded = 0
+    for p in analysed:
+        text = f"{p.title}\n{p.description}"
+        llm_skills = list(extractions[p.id].skills)
+        grounded = [s for s in llm_skills if skill_in_text(s, text)]
+        ungrounded += len(llm_skills) - len(grounded)
+        per_posting[p.id] = grounded + dictionary_skills(text)
+    skill_aggs = aggregate_skills(per_posting)
+    if ungrounded:
+        warnings.append(f"Dropped {ungrounded} LLM-extracted skills that do not appear in the posting text "
+                        "(inferred, not stated).")
     skills = [
         SkillStat(
             skill=a.canonical,
