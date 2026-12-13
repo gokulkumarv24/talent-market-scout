@@ -376,3 +376,45 @@ def is_generic_skill(skill: str, role: str | None) -> bool:
         return True
     role_words = set(re.findall(r"[a-z0-9+#]+", (role or "").lower()))
     return all(w in _FILLER or w in role_words for w in words)
+
+
+# ---------------------------------------------------------------------------
+# Titles
+# ---------------------------------------------------------------------------
+
+_TITLE_NOISE = re.compile(
+    r"\((?:[^)]*)\)|\[(?:[^]]*)\]|\b(full[- ]?time|part[- ]?time|permanent|contract|remote|hybrid|on[- ]?site|"
+    r"urgent(?:ly)?|hiring|immediate joiner[s]?|wfh|wfo)\b",
+    re.IGNORECASE,
+)
+
+
+def normalise_title(title: str) -> str:
+    """Advertised title -> comparable job title.
+
+    'Software Engineer Full Stack / Backend I (Full Time) - United States' -> 'Software Engineer Full Stack / Backend I'
+    Drops bracketed notes, contract words and anything after ' - ', ' | ', ' – ' or ','
+    (usually a location, team or company), then normalises spacing and case.
+    """
+    t = re.split(r"\s[-|–—]\s|,", title or "")[0]
+    t = _TITLE_NOISE.sub(" ", t)
+    t = re.sub(r"\s+", " ", t).strip(" -/|")
+    return t.title() if t.isupper() or t.islower() else t
+
+
+def top_normalised_titles(postings: list[Posting], n: int = 6) -> list[tuple[str, int]]:
+    """Most common normalised titles, counted by DISTINCT EMPLOYERS (not ads).
+
+    One employer reposting the same ad many times should not decide the recommended title.
+    """
+    employers: dict[str, set[str]] = defaultdict(set)
+    display: dict[str, Counter] = defaultdict(Counter)
+    for p in postings:
+        title = normalise_title(p.title)
+        if not title:
+            continue
+        key = title.lower()
+        employers[key].add(company_key(p.company) or p.id)
+        display[key][title] += 1
+    ranked = sorted(employers.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    return [(display[k].most_common(1)[0][0], len(v)) for k, v in ranked[:n]]

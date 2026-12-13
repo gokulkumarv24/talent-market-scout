@@ -67,22 +67,47 @@ def main(request: str, answers: list[str]) -> None:
             shot(page, "01_start")
 
             page.get_by_role("button", name="Run agent").click()
-            page.get_by_text("The agent needs a bit more detail").wait_for(timeout=600_000)
-            inputs = page.locator('[data-testid="stForm"] input[type="text"]')
-            shot(page, "02_clarifying_questions")
-            for i in range(inputs.count()):
-                inputs.nth(i).fill(answers[i] if i < len(answers) else "")
-            page.wait_for_timeout(500)
-            shot(page, "03_answers_entered")
-            page.get_by_role("button", name="Send answers").click()
 
-            # Wait for the plan form itself (the sidebar toggle shares its wording).
+            # React to whatever the agent shows next: a (possibly repeated) clarification
+            # round, the plan review, or the finished brief.
+            send = page.get_by_role("button", name="Send answers")
             approve = page.get_by_role("button", name="Approve and fetch")
-            approve.wait_for(timeout=600_000)
-            shot(page, "04_plan_review", "Review the search plan")
-            approve.click()
-
-            page.get_by_text("Download brief (JSON)").wait_for(timeout=1_500_000)
+            done = page.get_by_text("Download brief (JSON)")
+            rounds, planned, deadline = 0, False, time.time() + 2400
+            answered: set[tuple[str, ...]] = set()  # question sets already answered
+            try:
+                while not done.is_visible():
+                    if time.time() > deadline:
+                        raise TimeoutError("the run did not finish in 40 minutes")
+                    questions = tuple(page.locator('[data-testid="stForm"] [data-testid="stWidgetLabel"]')
+                                      .all_inner_texts()) if send.is_visible() else ()
+                    # The submitted form stays on screen while the agent works: only answer
+                    # a set of questions we have not answered yet (a genuine new round).
+                    if questions and questions not in answered:
+                        answered.add(questions)
+                        rounds += 1
+                        inputs = page.locator('[data-testid="stForm"] input[type="text"]')
+                        if rounds == 1:
+                            shot(page, "02_clarifying_questions")
+                        for i in range(inputs.count()):
+                            inputs.nth(i).fill(answers[i] if i < len(answers) else (answers[-1] if answers else ""))
+                        page.wait_for_timeout(500)
+                        if rounds == 1:
+                            shot(page, "03_answers_entered")
+                        print(f"answered clarification round {rounds}")
+                        send.click()
+                        page.wait_for_timeout(3000)
+                    elif approve.is_visible() and not planned:
+                        shot(page, "04_plan_review", "Review the search plan")
+                        approve.click()
+                        planned = True
+                        page.wait_for_timeout(3000)
+                    else:
+                        page.wait_for_timeout(2000)
+            except Exception:
+                page.screenshot(path=str(OUT / "_debug_failure.png"))
+                print("saved docs/screenshots/_debug_failure.png")
+                raise
             shot(page, "05_brief_overview")
             for name, anchor in (("06_insights", "Key insights"), ("07_recommendations", "Recommendations"),
                                  ("08_market_data", "Demand and volume"), ("09_compensation_skills", "Compensation (annual"),

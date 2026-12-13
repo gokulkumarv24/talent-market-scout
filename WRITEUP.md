@@ -62,6 +62,26 @@ Preferences such as currency persist across runs in a LangGraph `Store`.
 - **The number guard is lexical.** It catches invented numbers, but not a real number attached to the wrong claim.
 - **State is in memory.** A paused run does not survive a process restart.
 
+**Observed in the live runs (13 Dec 2026)** (the first four are fixed, the last two are open):
+- A weak upstream behind the free router returned an empty "unclear" verdict for "Data Analyst, Bangalore", so
+  the agent asked a pointless question. *Fixed:* an "unclear" verdict that names nothing unclear is rejected as malformed.
+- A model filled in "INR" unasked and it was saved as the user's currency preference. *Fixed:* a currency is kept
+  only if the user wrote it.
+- Free models listed "software development" and "cloud infrastructure" as skills, which then led the JD advice.
+  *Fixed:* generic phrases that only restate the role are dropped; a deterministic skill scan adds what the model missed.
+- **Sampling bias.** For "Software Engineer, Austin" the brief said 100% of postings were under a week old. The
+  API returns newest-first and Austin has far more ads than we fetch, so the sample was all recent ads. *Fixed:* when
+  a search is truncated, the brief reports the API's market total, recency is tagged Low with a warning, and
+  recency no longer feeds the outlook.
+- The recommended title was one employer's ad title, reposted 11 times. *Fixed:* titles are normalised and
+  ranked by the number of distinct employers using them.
+- The outlook reason contradicted its rating ("Favourable", yet "employers vying for talent"). *Fixed* in the prompt.
+- **Open:** relevance is not stable. The same request on the same day gave 43, 42 and 68 relevant postings across
+  three runs, because the LLM's per-posting relevance judgement varies, and so does which model answers. Counts
+  are reproducible within a run (`postings.json`), not across runs.
+- **Open:** pay data is thin in India. Only 4 of 68 Bangalore postings disclosed pay, so the brief correctly
+  declines to recommend a band, and the median is tagged Low.
+
 ## What's next
 
 1. Fetch full job descriptions (where publisher terms allow) to make skill and pay extraction complete.

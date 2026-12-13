@@ -238,6 +238,10 @@ class EmployerCount(BaseModel):
 
 class DemandStats(BaseModel):
     relevant_postings: int
+    # The jobs API's own count of matching postings (largest single query), and whether our
+    # sample is truncated: it then holds only the newest postings, which biases recency.
+    market_postings_available: Optional[int] = None
+    sample_truncated: bool = False
     postings_last_7_days: int
     postings_last_30_days: int
     median_age_days: Optional[float]

@@ -13,6 +13,96 @@ carries a confidence tag and the count of postings behind it.
 - **Web UI**: `streamlit run app.py` (handles both pauses)
 - **Samples**: [`samples/`](samples/), one clear and one ambiguous run
 - **Write-up**: [`WRITEUP.md`](WRITEUP.md)
+- **Runs on free APIs only**: Adzuna for jobs, plus a fallback chain of free LLM providers
+
+---
+
+## Walkthrough (screenshots of a live run)
+
+Every screenshot below is from one real run of the web UI for the ambiguous request **"Engineer, Texas"**,
+with live Adzuna postings and free LLMs. They were captured automatically by
+[`scripts/capture_screenshots.py`](scripts/capture_screenshots.py), which drives the app with Playwright.
+
+### 1. Enter a hiring request
+
+The request is free text. In the sidebar: the user id whose preferences are remembered (long-term memory), the
+toggle for the optional second pause (plan review), and the **LLM fallback chain**, with the routes that are
+live right now listed in the order they are tried.
+
+![Start page with the request "Engineer, Texas"](docs/screenshots/01_start.png)
+
+### 2. Pause 1: the agent asks clarifying questions
+
+`assess_request` finds "Engineer" (which discipline?) and "Texas" (statewide or one metro?) ambiguous. The graph
+routes to `clarify`, which calls `interrupt()`: the run is checkpointed and the UI shows targeted questions.
+"Agent steps" shows the nodes executed so far.
+
+![Clarifying questions shown by the interrupt](docs/screenshots/02_clarifying_questions.png)
+
+### 3. The user answers, and the run resumes on the same thread
+
+The answers are sent back with `Command(resume=answers)` on the same `thread_id`. The `clarify` node resumes,
+records the Q&A in state, and routes back to `assess_request`, which now finds the request clear.
+
+![Answers entered: Software engineer, Austin](docs/screenshots/03_answers_entered.png)
+
+### 4. Pause 2: approve, edit or re-plan the search
+
+With plan review on, `review_plan` calls `interrupt()` again with the LLM's search plan: title variants, location,
+date range and target number of postings. The user can approve it, edit any field (code validates and clamps
+the values), or describe changes and have the agent re-plan.
+
+![Search plan review form](docs/screenshots/04_plan_review.png)
+
+### 5. The market brief
+
+After approval the model calls the `search_jobs` tool. The postings are deduplicated, analysed in parallel
+batches (`Send`), and turned into statistics by code. The headline figures are relevant postings, median pay,
+pay disclosure and the hiring outlook. The brief downloads as **JSON** or **Markdown**.
+
+![Brief overview with metrics and outlook](docs/screenshots/05_brief_overview.png)
+
+### 6. Insights with confidence tags and evidence counts
+
+Each insight cites a computed fact. Its **confidence** and **"postings behind it"** are copied from that fact by
+code, never written by the LLM, so every number traces back to real postings.
+
+![Key insights table](docs/screenshots/06_insights.png)
+
+### 7. Recommendations
+
+A suggested job title (from titles actually observed), a salary band (the observed middle 50%, only when at least
+5 postings disclose pay), and the skills to lead the job description with.
+
+![Recommendations](docs/screenshots/07_recommendations.png)
+
+### 8. Market data: demand
+
+Relevant postings, recency, work arrangement, seniority mix and the top hiring employers (name variants merged).
+
+![Demand and volume](docs/screenshots/08_market_data.png)
+
+### 9. Market data: compensation and skills
+
+Pay in one currency and one period (annual), with every exclusion stated, including Adzuna's *estimated*
+salaries, which are not disclosures. Skills are counted once per posting, with spelling variants merged and
+generic filler removed.
+
+![Compensation and skills](docs/screenshots/09_compensation_skills.png)
+
+### 10. Run notes
+
+The questions asked and the answers given, the plan review decision, every `search_jobs` call (query, page,
+results, which caller made it), broadened retries, assumptions, warnings and the models used.
+
+![Run notes](docs/screenshots/10_run_notes.png)
+
+### 11. Agent steps
+
+The full path through the graph: intake, clarify, plan review, tool calls, the parallel batches, aggregation,
+brief writing and saving preferences.
+
+![Agent steps log](docs/screenshots/11_agent_steps.png)
 
 ---
 
@@ -94,7 +184,7 @@ and `run_log.txt` to `runs/<request>/`, or to `--out`.
 
 ```bash
 streamlit run app.py     # web UI at http://localhost:8501
-pytest -q                # 61 offline tests: fake LLM + fake jobs API, no keys, no cost
+pytest -q                # 76 offline tests: fake LLM + fake jobs API, no keys, no cost
 ```
 
 ---
@@ -141,6 +231,8 @@ Code map:
 | [`talent_scout/memory.py`](talent_scout/memory.py) | long-term preferences in a LangGraph `Store` |
 | [`talent_scout/render.py`](talent_scout/render.py) | Markdown rendering of the brief |
 | [`talent_scout/runner.py`](talent_scout/runner.py), [`cli.py`](talent_scout/cli.py), [`app.py`](app.py) | run/resume driver, CLI, Streamlit UI |
+| [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) | drives the UI through a live run with Playwright to regenerate `docs/screenshots/` |
+| [`tests/`](tests/) | 76 offline tests with a scripted fake LLM and fake jobs API |
 
 ### The two required decisions are conditional edges
 
@@ -216,8 +308,10 @@ no calls or fails, the node searches each planned title directly, and run notes 
     comes from the text or is inferred from magnitude. Adzuna's *estimated* salaries are excluded
     because they are not disclosures, and implausible values are dropped. Reports the median,
     P25-P75 (middle 50%), the share disclosing pay, and every exclusion.
-  - **Skills**: counted once per posting; spelling variants merged by an alias table plus key
-    normalisation (`Postgres`/`PostgreSQL`, `PowerBI`/`Power BI`, `Node.js`/`nodejs`).
+  - **Skills**: the LLM's extraction merged with a deterministic scan for known skills written in the
+    title and text; counted once per posting; spelling variants merged by an alias table plus key
+    normalisation (`Postgres`/`PostgreSQL`, `PowerBI`/`Power BI`, `Node.js`/`nodejs`); generic filler that only
+    restates the role ("software development" for a Software Engineer) is dropped.
 - Facts: each computed number becomes a `Fact` with an id, text, posting count and confidence.
 
 ### Structured brief
@@ -315,8 +409,10 @@ Note: on the free tier, saved preferences in `.scout_data/` are lost when the ap
   routes can answer different calls in one run, so wording and extraction style vary. Run notes list every model used. A large run
   (400 postings, 16 batches) takes a few minutes at 30 requests per minute.
 
-- **Adzuna descriptions are snippets** (about 500 characters), so skill counts are lower bounds and miss
-  skills listed further down an ad. Pay written only in the full text is missed too.
+- **Adzuna descriptions are snippets** (500 characters exactly, measured), usually spent on the company
+  introduction. For "Data Analyst, Bangalore", "SQL" appeared in only 6 of 50 raw snippets. Skill counts are
+  therefore lower bounds, and pay written only in the full ad is missed. Full ads are not available through the API,
+  and scraping Adzuna's pages would breach its terms.
 - **Demand is not supply.** The outlook is a demand-pressure heuristic. Without candidate or
   applicant data it cannot see talent scarcity directly.
 - **Coverage is Adzuna's**: 19 countries, and some markets (India in particular) have thin salary

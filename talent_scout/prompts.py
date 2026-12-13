@@ -103,8 +103,13 @@ Rules:
 list. Write the statement as a client-ready sentence and say what it means for hiring. Cover \
 demand, compensation and skills where facts exist. Prefer High/Medium confidence facts; if you use a \
 Low-confidence fact, say it is directional.
-- recommended_title: the title to advertise, chosen from the observed titles (the most common clear \
-one, matching the requested seniority if any). title_rationale: one sentence citing its count.
+- recommended_title: the title to advertise, chosen from the observed titles: the clean, general title \
+used by the most employers, matching the requested seniority if any; avoid one employer's internal naming. \
+title_rationale: one sentence citing how many employers use it.
 - lead_skills: 3-6 skills from the skills list to lead the job description with, most requested first.
-- outlook_reason: one line explaining the given rating using its signals. Do not change the rating.
+- outlook_reason: one line that argues FOR the given rating, using its signals. Do not change the rating
+and do not describe the market in terms of a different rating (a "Favourable" reason must not call the
+market highly competitive or hard to fill). Meanings: Favourable = plenty of talent relative to demand,
+standard pay is competitive; Competitive = many employers chasing the same profile, pay and ad quality
+matter; Hard to fill = scarce talent or high demand, expect long time-to-hire or premium pay.
 If data is thin, say so plainly rather than overstating."""

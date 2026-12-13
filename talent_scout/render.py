@@ -20,7 +20,8 @@ def render_markdown(brief: MarketBrief) -> str:
     add(f"# Talent Market Brief: {r.role} · {r.location}")
     add("")
     add(f"*Generated {notes.generated_at} · Source: {notes.data_source} · "
-        f"{notes.postings_analysed} postings analysed · seniority: {r.seniority} · work mode: {r.work_mode}*")
+        f"{d.relevant_postings} relevant postings (of {notes.postings_analysed} screened by the LLM) · "
+        f"seniority: {r.seniority} · work mode: {r.work_mode}*")
     add("")
     if not notes.sufficient_data:
         add(f"> **Limited data:** only {d.relevant_postings} relevant postings were found even after "
@@ -134,8 +135,8 @@ def render_markdown(brief: MarketBrief) -> str:
         p = notes.search_plan
         add(f"- Search plan: titles {p.title_variants}; location '{p.where or 'country-wide'}' ({p.country}); "
             f"last {p.max_days_old} days; target {p.target_postings} postings")
-    add(f"- Postings fetched: {notes.postings_fetched} unique; relevant: {notes.postings_relevant}; "
-        f"analysed by the LLM: {notes.postings_analysed} in {notes.batches} batch(es)"
+    add(f"- Postings fetched: {notes.postings_fetched} unique; screened by the LLM: {notes.postings_analysed} "
+        f"in {notes.batches} batch(es); judged relevant: {notes.postings_relevant}"
         + (f" ({notes.failed_batches} failed, title-matched data used)" if notes.failed_batches else ""))
     add(f"- Broadened searches used: {notes.broaden_retries_used} of 2")
     if notes.search_attempts:

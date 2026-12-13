@@ -18,6 +18,7 @@ from .config import (
     SALARY_SPREAD_MIXED,
 )
 from .normalize import (
+    top_normalised_titles,
     aggregate_skills,
     dictionary_skills,
     is_generic_skill,
@@ -121,6 +122,8 @@ def compute_market(
     max_days_old: int,
     broadened: bool,
     reposts_removed: int = 0,
+    market_available: Optional[int] = None,
+    sample_truncated: bool = False,
     now: Optional[datetime] = None,
 ) -> MarketComputation:
     now = now or datetime.now(timezone.utc)
@@ -146,6 +149,8 @@ def compute_market(
     seniorities = Counter(extractions[p.id].seniority for p in relevant if p.id in extractions)
     demand = DemandStats(
         relevant_postings=n,
+        market_postings_available=market_available,
+        sample_truncated=sample_truncated,
         postings_last_7_days=sum(1 for a in ages if a <= 7),
         postings_last_30_days=sum(1 for a in ages if a <= 30),
         median_age_days=round(percentile(ages_sorted, 0.5), 1) if ages_sorted else None,
@@ -215,7 +220,7 @@ def compute_market(
     ]
 
     # 5. Titles actually used by employers (for the title recommendation)
-    top_titles = Counter(p.title.strip() for p in relevant).most_common(6)
+    top_titles = top_normalised_titles(relevant)
 
     # 6. Facts
     facts = _build_facts(request, demand, compensation, skills, n, n_analysed, top_titles,
@@ -236,15 +241,21 @@ def _build_facts(request, demand: DemandStats, comp: CompensationStats, skills: 
                           confidence=conf[0], confidence_reason=conf[1]))
 
     where = request.location or request.country or "the searched area"
-    add("demand.volume", "demand",
-        f"{n} relevant postings for {request.role} in {where} in the last {max_days_old} days, "
-        f"from {demand.distinct_employers} distinct employers.",
-        n, confidence_for(n, broadened=broadened))
+    volume = (f"{n} relevant postings for {request.role} in {where} in the last {max_days_old} days, "
+              f"from {demand.distinct_employers} distinct employers.")
+    if demand.sample_truncated and demand.market_postings_available:
+        volume += (f" The jobs API lists {demand.market_postings_available} matching postings in total; "
+                   f"these are the most recent ones.")
+    add("demand.volume", "demand", volume, n, confidence_for(n, broadened=broadened))
     if n:
-        add("demand.recency", "demand",
-            f"{demand.postings_last_7_days} of {n} postings ({_pct(demand.postings_last_7_days, n)}%) were posted in the "
-            f"last 7 days; median posting age is {demand.median_age_days} days.",
-            n, confidence_for(n, broadened=broadened))
+        recency = (f"{demand.postings_last_7_days} of {n} postings ({_pct(demand.postings_last_7_days, n)}%) were posted "
+                   f"in the last 7 days; median posting age is {demand.median_age_days} days.")
+        conf = confidence_for(n, broadened=broadened)
+        if demand.sample_truncated:
+            # Newest-first sample of a larger market: recency describes the sample, not the market.
+            recency += " (Newest-first sample of a larger market, so this overstates recency.)"
+            conf = ("Low", "newest-first sample; recency not representative")
+        add("demand.recency", "demand", recency, n, conf)
     if demand.top_employers:
         top5 = sum(e.postings for e in demand.top_employers)
         names = ", ".join(f"{e.name} ({e.postings})" for e in demand.top_employers)
@@ -290,8 +301,8 @@ def _build_facts(request, demand: DemandStats, comp: CompensationStats, skills: 
 
     # Titles
     if top_titles:
-        names = "; ".join(f"{t} ({c})" for t, c in top_titles[:4])
-        add("market.titles", "market", f"Most common advertised titles: {names}.",
+        names = "; ".join(f"{t} ({c} employers)" for t, c in top_titles[:4])
+        add("market.titles", "market", f"Most common advertised titles, by number of employers using them: {names}.",
             sum(c for _, c in top_titles[:4]), confidence_for(n, broadened=broadened))
     return facts
 
@@ -306,19 +317,22 @@ def score_outlook(demand: DemandStats, n: int, reposts_removed: int, fetched_tot
     """
     signals: list[str] = []
     score = 0
-    if n >= 150:
+    # Volume: our relevant count, or the API's market total when our sample is truncated.
+    volume = max(n, demand.market_postings_available or 0) if demand.sample_truncated else n
+    label = f"{volume} postings listed" if volume != n else f"{n} postings"
+    if volume >= 150:
         score += 2
-        signals.append(f"high demand volume ({n} postings)")
-    elif n >= 50:
+        signals.append(f"high demand volume ({label})")
+    elif volume >= 50:
         score += 1
-        signals.append(f"moderate demand volume ({n} postings)")
+        signals.append(f"moderate demand volume ({label})")
     else:
-        signals.append(f"low demand volume ({n} postings)")
+        signals.append(f"low demand volume ({label})")
 
     if demand.distinct_employers >= 30:
         score += 1
         signals.append(f"{demand.distinct_employers} distinct employers competing")
-    if n and demand.postings_last_7_days / n >= 0.4 and max_days_old >= 14:
+    if n and not demand.sample_truncated and demand.postings_last_7_days / n >= 0.4 and max_days_old >= 14:
         score += 1
         signals.append(f"{_pct(demand.postings_last_7_days, n)}% posted in the last week")
     if fetched_total and reposts_removed / fetched_total >= 0.2:

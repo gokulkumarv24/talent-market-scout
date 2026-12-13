@@ -391,6 +391,15 @@ class ScoutNodes:
         local_ccy = ADZUNA_COUNTRIES.get(plan.country, ("", "USD"))[1]
         batch_results = [b for b in state.get("batch_results", []) if b is not None]
         _, _, days = search_scope(plan, attempt)
+        # Did any search return fewer postings than the API says exist? Results come
+        # newest-first, so a truncated sample over-represents recent ads.
+        final = [r for r in state.get("fetch_log", []) if r.attempt == attempt and not r.error]
+        pages: dict[tuple, int] = {}
+        for r in final:
+            key = (r.what.lower(), r.where.lower())
+            pages[key] = max(pages.get(key, 0), r.page)
+        truncated = any((r.total_available or 0) > pages[(r.what.lower(), r.where.lower())] * 50 for r in final)
+        market_available = max((r.total_available or 0 for r in final), default=0) or None
         comp = compute_market(
             request=request,
             postings=state.get("analysis_postings", []) or [],
@@ -399,6 +408,8 @@ class ScoutNodes:
             max_days_old=days,
             broadened=attempt > 0,
             reposts_removed=state.get("reposts_removed", 0),
+            market_available=market_available,
+            sample_truncated=truncated,
         )
         compensation = comp.compensation
         want = (request.currency or "").upper()
@@ -434,7 +445,7 @@ class ScoutNodes:
             "work_mode": request.work_mode,
             "data_sufficient": state.get("sufficient_data", False),
             "facts": [f.model_dump() for f in facts],
-            "observed_titles": [{"title": t, "postings": c} for t, c in state.get("top_titles", [])],
+            "observed_titles": [{"title": t, "employers_using_it": c} for t, c in state.get("top_titles", [])],
             "skills": [{"skill": s.skill, "postings": s.postings} for s in state.get("skills", [])[:12]],
             "hiring_outlook": {"rating": state.get("outlook"), "signals": state.get("outlook_signals", [])},
         }
@@ -703,7 +714,7 @@ def _deterministic_draft(state: ScoutState) -> BriefDraft:
         summary=" ".join(summary_bits) or f"Too few postings were found for {request.role} to describe the market.",
         insights=[{"fact_id": f.fact_id, "statement": f.text} for f in ranked[:6]],
         recommended_title=titles[0][0] if titles else (request.role or "n/a"),
-        title_rationale=f"Most common advertised title ({titles[0][1]} postings)." if titles else "No postings observed.",
+        title_rationale=f"Most common advertised title ({titles[0][1]} employers use it)." if titles else "No postings observed.",
         lead_skills=[s.skill for s in state.get("skills", [])[:5]],
         outlook_reason="Based on: " + "; ".join(state.get("outlook_signals", [])[:3]),
     )
