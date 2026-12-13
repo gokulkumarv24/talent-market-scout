@@ -5,7 +5,7 @@ A human-in-the-loop agent built with **LangGraph** and **LangChain**. It turns a
 what they pay, which skills employers want, and how hard the role will be to hire.
 
 It asks the user when the request is ambiguous, searches live postings on the **Adzuna** jobs API
-through a tool the model calls, analyses them in parallel batches with **Claude**, and writes the
+through a tool the model calls, analyses them in parallel batches with an LLM, and writes the
 brief as **JSON and Markdown**. Every number in the brief is computed by code from the postings and
 carries a confidence tag and the count of postings behind it.
 
@@ -28,10 +28,28 @@ pip install -r requirements.txt
 cp .env.example .env        # then fill in the three keys below
 ```
 
+Everything runs on **free** keys:
+
 | Key | Where to get it |
 |---|---|
-| `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) → API keys |
+| `NVIDIA_API_KEY` | free at [build.nvidia.com](https://build.nvidia.com): sign in, open a model (e.g. `meta/llama-3.3-70b-instruct`), click **Get API Key** |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | free at [developer.adzuna.com](https://developer.adzuna.com/signup) |
+
+### Choice of LLM
+
+The LLM provider is configurable (`SCOUT_PROVIDER`):
+
+| Provider | Default model / fallback | Cost |
+|---|---|---|
+| `nvidia` (default) | `meta/llama-3.3-70b-instruct` / `qwen/qwen3-next-80b-a3b-instruct` via the NVIDIA API catalog (`ChatNVIDIA`) | free (rate-limited) |
+| `anthropic` | `claude-opus-5-5` / `claude-sonnet-5-5` (`ChatAnthropic`) | paid |
+
+I use NVIDIA's free API catalog so the project costs nothing to run or review. Both defaults support
+tool calling and constrained JSON output (per `langchain-nvidia-ai-endpoints`' model table). Any model
+from that catalog can be set with `SCOUT_MODEL` / `SCOUT_FALLBACK_MODEL`. The free tier is rate-limited, so
+the agent throttles itself client-side (`SCOUT_NVIDIA_RPM`, default 30 requests per minute), uses smaller
+batches (25) and runs 2 batches at a time. Switching to Claude needs only `SCOUT_PROVIDER=anthropic` and an
+`ANTHROPIC_API_KEY`; no code changes.
 
 ### Run it
 
@@ -59,7 +77,7 @@ and `run_log.txt` to `runs/<request>/`, or to `--out`.
 
 ```bash
 streamlit run app.py     # web UI at http://localhost:8501
-pytest -q                # 54 offline tests: fake LLM + fake jobs API, no keys, no cost
+pytest -q                # 61 offline tests: fake LLM + fake jobs API, no keys, no cost
 ```
 
 ---
@@ -98,7 +116,7 @@ Code map:
 | [`talent_scout/nodes.py`](talent_scout/nodes.py) | node functions, routing functions, brief assembly and validation |
 | [`talent_scout/tools.py`](talent_scout/tools.py) | `search_jobs`, the `@tool` bound to the model |
 | [`talent_scout/jobs_api.py`](talent_scout/jobs_api.py) | Adzuna client: retries, backoff, typed errors |
-| [`talent_scout/llm.py`](talent_scout/llm.py) | Claude via LangChain: structured output, retries, fallback model |
+| [`talent_scout/llm.py`](talent_scout/llm.py) | LLM providers (NVIDIA, Claude): structured output, retries, rate-limit backoff, fallback model |
 | [`talent_scout/prompts.py`](talent_scout/prompts.py) | the four prompts |
 | [`talent_scout/schemas.py`](talent_scout/schemas.py) | every Pydantic model (LLM-facing and output) |
 | [`talent_scout/normalize.py`](talent_scout/normalize.py) | salary, skill, employer, duplicate and relevance rules |
@@ -170,8 +188,8 @@ no calls or fails, the node searches each planned title directly, and run notes 
 
 - `prepare_analysis` keeps title-relevant postings, removes reposts (same title, employer and
   location under different ids; Adzuna aggregates many boards) and caps at 400.
-- `Send` fans out one `analyse_batch` per 50 postings, run in parallel (`max_concurrency=4`).
-  Batching starts at 50, below the brief's threshold of 200, because per-posting extraction output stays reliable at that size.
+- `Send` fans out one `analyse_batch` per batch (25 postings on NVIDIA, 50 on Claude), run in parallel
+  (`max_concurrency` 2 or 4). Batches are much smaller than the brief's threshold of 200, because per-posting extraction output stays reliable at that size.
 - Each batch returns a validated `BatchExtraction`: per posting, a relevance verdict, seniority,
   work mode, skills (canonical names) and pay written in the text.
 - `aggregate` computes everything deterministically:
@@ -187,9 +205,10 @@ no calls or fails, the node searches each planned title directly, and run notes 
 
 ### Structured brief
 
-`write_brief` asks Claude for a `BriefDraft` (summary, insights *citing a fact id*, title, lead skills,
-outlook reason) via `with_structured_output(..., method="json_schema")`, which is Anthropic's native
-constrained decoding. Code then assembles the final `MarketBrief`:
+`write_brief` asks the LLM for a `BriefDraft` (summary, insights *citing a fact id*, title, lead skills,
+outlook reason) via `with_structured_output`, which is the provider's native constrained decoding (NVIDIA
+`guided_json`; Anthropic `output_config.format`). If an endpoint rejects the schema, the same call is
+retried in plain-JSON mode (schema in the prompt, reply validated by Pydantic). Code then assembles the final `MarketBrief`:
 
 - an insight's confidence and posting count are copied from its fact, never taken from the LLM;
 - any insight, summary or outlook reason containing a number that appears in no fact is replaced
@@ -227,13 +246,15 @@ it survives restarts.
 
 | Edge case | Handling |
 |---|---|
-| More than 200 postings | batches of 50 via `Send`, merged deterministically; 400-posting cap (most recent) |
+| More than 200 postings | batches of 25 (NVIDIA) or 50 (Claude) via `Send`, merged deterministically; 400-posting cap (most recent) |
+| LLM rate limits (free tier) | client-side throttle (30 requests/min); on a 429 the call backs off (5s, 10s, ...) and retries the same model |
+| Model sends bad tool arguments | that call returns an error result to the model; the other calls and the run continue |
 | Niche role / small location | up to 2 broadened searches: (1) adds broader titles and doubles the date range; (2) wider location (state or country) and 90 days. Then continues, and the brief shows a **Limited data** banner and lower confidence |
 | Vague request or vague answer | code-enforced clarity rules; at most 2 question rounds; then best-guess interpretation recorded as assumptions |
 | Missing or inconsistent salary | hourly/daily/monthly annualised; text salaries extracted; estimates, outliers and foreign currencies excluded and counted; no band with fewer than 5 salaries |
 | Jobs API 429 / timeouts / 5xx | retried with exponential backoff (honours `Retry-After`); then a typed error goes back to the model as the tool result; recorded in warnings |
 | Bad or missing jobs API key | not retried; no pointless broadening; the brief is still produced with a clear warning |
-| Malformed LLM output | re-asked with the validation error (up to 3 times), then the fallback model (`claude-sonnet-5-5`); if all fail, deterministic fallbacks: rule-based parse, default plan, title-only data, fact-based brief |
+| Malformed LLM output | re-asked with the validation error (up to 3 times), then the fallback model (`qwen/qwen3-next-80b-a3b-instruct`; `claude-sonnet-5-5` on Claude); if all fail, deterministic fallbacks: rule-based parse, default plan, title-only data, fact-based brief |
 | LLM marks every posting irrelevant | falls back to title matching, with a warning |
 | Unsupported country | the model is asked to pick a covered one; the tool also rejects it |
 
@@ -256,7 +277,7 @@ Each contains `brief.json`, `brief.md`, `questions.json`, `postings.json` and `r
 2. On [share.streamlit.io](https://share.streamlit.io): **New app**, pick the repo, main file `app.py`.
 3. Under **Advanced settings → Secrets**, add:
    ```toml
-   ANTHROPIC_API_KEY = "..."
+   NVIDIA_API_KEY = "..."
    ADZUNA_APP_ID = "..."
    ADZUNA_APP_KEY = "..."
    ```
@@ -267,6 +288,14 @@ Note: on the free tier, saved preferences in `.scout_data/` are lost when the ap
 ---
 
 ## Known limitations
+
+- **Free open models are less reliable than frontier models.** Llama 3.3 70B is weaker at borderline
+  clarity judgements, skill extraction and knowing when to stop searching. The design limits the damage:
+  routing rules and every number are enforced in code, malformed output is retried and falls back, and the
+  fetch step falls back to direct searches. But extraction quality, and so the skill counts, is lower than
+  with Claude.
+- **Free-tier limits.** NVIDIA's API catalog is rate-limited, and its terms can change. A large run
+  (400 postings, 16 batches) takes a few minutes at 30 requests per minute.
 
 - **Adzuna descriptions are snippets** (about 500 characters), so skill counts are lower bounds and miss
   skills listed further down an ad. Pay written only in the full text is missed too.
@@ -293,5 +322,6 @@ use `orjson`, and preferences persist through a small JSON-file-backed `InMemory
 ## Tech
 
 Python 3.12 · LangGraph 1.3 (`StateGraph`, `interrupt`, `Command`, `Send`, `MemorySaver`, `InMemoryStore`) ·
-LangChain (`@tool`, `ChatAnthropic`, `with_structured_output`) · Claude Opus 5.5 (fallback Claude Sonnet 5.5) ·
+LangChain (`@tool`, `ChatNVIDIA`, `ChatAnthropic`, `with_structured_output`, `InMemoryRateLimiter`) ·
+Llama 3.3 70B via the free NVIDIA API catalog (fallback Qwen3-Next 80B; optional Claude) ·
 Pydantic v2 · httpx · Streamlit · pytest.

@@ -1,6 +1,6 @@
 # Sample runs
 
-Two real runs of the agent against the live Adzuna API and Claude.
+Two real runs of the agent against the live Adzuna API and the free NVIDIA-hosted LLM (default settings).
 
 | Folder | Request | Behaviour |
 |---|---|---|

@@ -37,7 +37,7 @@ from langgraph.types import RetryPolicy
 
 from .config import Settings, get_settings
 from .jobs_api import AdzunaClient, JobsClient
-from .llm import AnthropicLLM, ScoutLLM
+from .llm import ScoutLLM, make_llm
 from .nodes import (
     ScoutNodes,
     make_fan_out,
@@ -74,7 +74,7 @@ def build_graph(
 ):
     """Build and compile the agent. Dependencies are injectable for tests."""
     settings = settings or get_settings()
-    nodes = ScoutNodes(llm or AnthropicLLM(settings), jobs or AdzunaClient(settings), settings)
+    nodes = ScoutNodes(llm or make_llm(settings), jobs or AdzunaClient(settings), settings)
 
     # Node-level retries cover unexpected transient errors that escaped a node's own
     # handling. They never wrap the interrupt nodes, which must not re-run on error.

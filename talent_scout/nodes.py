@@ -261,8 +261,12 @@ class ScoutNodes:
                     if call.get("name") != "search_jobs":
                         content = json.dumps({"error": f"unknown tool {call.get('name')}"})
                     else:
-                        content = run_call(dict(call.get("args") or {}), call["id"], "model")
-                        tool_calls_made += 1
+                        try:
+                            content = run_call(dict(call.get("args") or {}), call["id"], "model")
+                            tool_calls_made += 1
+                        except Exception as exc:  # e.g. missing/invalid arguments from the model
+                            content = json.dumps({"error": "invalid_arguments", "message": str(exc)[:300],
+                                                  "hint": "Call search_jobs with at least 'what' (a job title)."})
                     messages.append(ToolMessage(content=content, tool_call_id=call["id"], name="search_jobs"))
                 for call in calls[MAX_CALLS_PER_ROUND:]:  # every tool_use needs a tool_result
                     messages.append(ToolMessage(content='{"error": "too many calls in one turn; skipped"}',

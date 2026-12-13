@@ -3,7 +3,8 @@
 ## Architecture
 
 The agent is a LangGraph `StateGraph` with 12 nodes over one typed state (`ScoutState`, a `TypedDict` of
-Pydantic models). I split the work along one line: **the LLM reads, code counts.** Claude parses the
+Pydantic models). I split the work along one line: **the LLM reads, code counts.** The LLM (Llama 3.3
+70B on NVIDIA's free API catalog by default; Claude is a one-setting switch) parses the
 request, plans the search, decides which searches to run, extracts per-posting attributes and writes
 prose. Python does every count, median, percentile and share. Each computed number becomes a `Fact`
 with an id, a posting count and a confidence tag. The brief-writer must cite a fact id for every
@@ -14,12 +15,14 @@ the code rather than a request in a prompt. `postings.json` in each run is the e
 Routing lives in the graph, not inside nodes: `route_after_assess` (clear → plan, else clarify) and
 `route_after_fetch` (enough relevant postings → analyse, else broaden, at most twice) are conditional
 edges. Broadening is a fixed ladder (broader titles and a longer date range, then a wider location),
-so it is predictable and visible in the run notes. Analysis fans out with `Send`, one branch per 50
+so it is predictable and visible in the run notes. Analysis fans out with `Send`, one branch per 25
 postings, run in parallel. Fields written by several branches have reducers (`postings` merges with
 id-dedupe; `batch_results` appends and can be reset). The jobs API is a `@tool` bound to the model,
 returning a summary to the model and the full postings as an artifact, so hundreds of ads never enter
-the conversation. Structured output uses Anthropic's native JSON-schema mode, because Claude Opus 5.5
-rejects the forced tool choice that LangChain's default method relies on.
+the conversation. Structured output uses the provider's constrained decoding (NVIDIA `guided_json`),
+with a plain-JSON fallback validated by Pydantic, then retries and a fallback model. I chose a free
+provider so the project costs nothing to run; because open models are less reliable, the design keeps
+every decision that matters (routing rules, numbers, confidence) in code.
 
 ## Human-in-the-loop
 
@@ -35,6 +38,11 @@ lets the user approve, edit (validated and clamped) or re-plan the search before
 Preferences such as currency persist across runs in a LangGraph `Store`.
 
 ## Failure modes (honest)
+
+- **A free open model is the weakest link.** Llama 3.3 70B misjudges borderline requests and misses or
+  over-extracts skills more often than a frontier model, and sometimes sends malformed tool arguments or
+  stops searching early. Code-enforced rules, retries, the fallback model and direct-search fallbacks keep
+  the run from failing, but they cannot make extraction as accurate as a stronger model.
 
 - **Thin text.** Adzuna returns description snippets of about 500 characters, so skill counts are lower
   bounds and pay written only in the full ad is missed. Skills near the top of an ad are over-represented.

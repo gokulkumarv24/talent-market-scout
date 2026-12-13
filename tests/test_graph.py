@@ -224,3 +224,26 @@ def test_graph_has_required_structure():
     assert ("fetch_postings", "broaden_search", True) in edges
     assert ("fetch_postings", "prepare_analysis", True) in edges
     assert ("broaden_search", "fetch_postings", False) in edges
+
+
+def test_malformed_tool_call_does_not_abort_fetching(make_session):
+    from langchain_core.messages import AIMessage
+
+    from fakes import FakeToolModel
+
+    class SloppyModel(FakeToolModel):
+        def invoke(self, messages):
+            self.rounds += 1
+            if self.rounds == 1:  # first call has no 'what', second is fine
+                return AIMessage(content="", tool_calls=[
+                    {"name": "search_jobs", "id": "bad", "type": "tool_call", "args": {"where": "Bangalore"}},
+                    {"name": "search_jobs", "id": "ok", "type": "tool_call",
+                     "args": {"what": "Data Analyst", "where": "Bangalore"}}])
+            return AIMessage(content="done")
+
+    llm = FakeLLM()
+    llm.tool_model = lambda tools: SloppyModel()
+    session, _ = make_session(llm, FakeJobs(per_query=60))
+    state = session.start("Data Analyst, Bangalore").state
+    callers = {r.caller for r in state["fetch_log"]}
+    assert "model" in callers and state["brief"].demand.relevant_postings > 0

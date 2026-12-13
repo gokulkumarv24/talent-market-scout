@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
     settings = get_settings()
-    missing = [name for name, ok in (("ANTHROPIC_API_KEY", settings.has_llm_key),
+    missing = [name for name, ok in ((settings.llm_key_name, settings.has_llm_key),
                                      ("ADZUNA_APP_ID / ADZUNA_APP_KEY", settings.has_jobs_key)) if not ok]
     if missing:
         print(f"Missing configuration: {', '.join(missing)}. Copy .env.example to .env and fill it in.",
