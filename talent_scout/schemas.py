@@ -16,7 +16,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # ---------------------------------------------------------------------------
 # Shared vocabularies
@@ -147,6 +147,15 @@ class RequestAssessment(BaseModel):
     assumptions: list[str] = Field(
         default_factory=list, description="Defaults applied for optional fields (seniority, work mode, currency)."
     )
+
+    @model_validator(mode="after")
+    def _unclear_needs_a_reason(self):
+        # Weak models sometimes return an empty object ({"is_clear": false}). An
+        # "unclear" verdict that names nothing unclear is malformed: raising makes the
+        # LLM layer retry and then fall back to the next route.
+        if not self.is_clear and not self.ambiguities and not self.questions:
+            raise ValueError("is_clear is false but no ambiguities or questions were given")
+        return self
 
 
 class SearchPlan(BaseModel):

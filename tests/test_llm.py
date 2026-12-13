@@ -109,3 +109,14 @@ def test_raises_llm_error_when_every_route_fails():
     llm, _ = _llm({PRIMARY: [RuntimeError("a")], BACKUP: [RuntimeError("b")]})
     with pytest.raises(LLMError):
         llm.structured(Out, [HumanMessage("hi")])
+
+
+def test_empty_unclear_verdict_is_rejected_and_next_route_answers():
+    """Live bug: a weak upstream returned {"is_clear": false} with nothing else for a clear request."""
+    from talent_scout.schemas import RequestAssessment
+
+    good = {"parsed": {"role": "Data Analyst", "location": "Bangalore", "country_code": "in"}, "is_clear": True}
+    llm, _ = _llm({PRIMARY: [{"is_clear": False, "parsed": {}}, {"is_clear": False, "parsed": {}}],
+                   BACKUP: [good]})
+    out, route = llm.structured(RequestAssessment, [HumanMessage("Data Analyst, Bangalore")])
+    assert route == BACKUP and out.is_clear and out.parsed.role == "Data Analyst"
