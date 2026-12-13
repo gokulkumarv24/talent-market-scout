@@ -14,6 +14,20 @@ carries a confidence tag and the count of postings behind it.
 - **Samples**: [`samples/`](samples/), one clear and one ambiguous run
 - **Write-up**: [`WRITEUP.md`](WRITEUP.md)
 - **Runs on free APIs only**: Adzuna for jobs, plus a fallback chain of free LLM providers
+- **Demo video (2:43, narrated)**: [watch on Google Drive](https://drive.google.com/file/d/1lAs5bwFqoZWUkThDWIJqlqFr6pWrykbx/view)
+
+---
+
+## Demo video
+
+**Watch the full walkthrough with narration (2:43):** the graph, the key code, and a live run through both
+human-in-the-loop pauses to the finished brief.
+
+[![Watch the 2:43 demo walkthrough](docs/demo_thumbnail.png)](https://drive.google.com/file/d/1lAs5bwFqoZWUkThDWIJqlqFr6pWrykbx/view)
+
+**Quick preview** (the live run at 2.5× speed, no sound): request, clarifying questions, plan review, brief.
+
+![Animated preview of a live run](docs/demo_preview.gif)
 
 ---
 
