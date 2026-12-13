@@ -35,7 +35,11 @@ def _ask(prompt: str, scripted: list[str]) -> str:
     if not sys.stdin.isatty():
         print(f"{prompt}(no input available; continuing without an answer)")
         return ""
-    return input(prompt)
+    try:
+        return input(prompt)
+    except EOFError:  # stdin closed (e.g. run in the background): treat as no answer
+        print("(no input available; continuing without an answer)")
+        return ""
 
 
 def _handle_clarification(payload: dict, scripted: list[str]):
