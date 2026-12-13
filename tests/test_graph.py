@@ -259,3 +259,15 @@ def test_code_tops_up_pages_the_model_did_not_request(make_session):
     topups = [r for r in state["fetch_log"] if r.page > 1]
     assert topups and all(r.caller == "fallback" for r in topups)
     assert len(state["postings"]) >= 150  # stopped once the target was reached, not before
+
+
+def test_questions_about_saved_preferences_are_removed():
+    from talent_scout.nodes import _validate_assessment
+    from talent_scout.schemas import ParsedRequest, RequestAssessment
+
+    a = RequestAssessment(
+        parsed=ParsedRequest(role=None, location="Texas", country_code="us"), is_clear=False,
+        ambiguities=["engineer is broad"],
+        questions=["Which kind of engineer?", "Would you like to search in India instead, matching your saved country preference?"])
+    out, _ = _validate_assessment(a, force=False, prefs={"country": "in"})
+    assert out.questions == ["Which kind of engineer?"]

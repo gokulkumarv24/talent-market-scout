@@ -34,6 +34,8 @@ answerable in a few words and offer the likely options, e.g. "Which kind of engi
 civil, mechanical or electrical?". Never ask about optional details, and never ask something the \
 request already answers.
 
+saved_user_preferences are defaults remembered from earlier runs. Use them only to fill a gap the request leaves (for example a currency, or a country when the location names none). They never override what the user wrote: a request for "Texas" is a US request even if the saved country is India. Never ask about saved preferences and never mention them in questions.
+
 You may receive earlier questions and the user's answers. Merge the answers into the parsed \
 request. If an answer is vague ("any", "not sure", "whatever is common"), do not ask the same thing \
 again: choose the most common interpretation for that market (e.g. software engineer; the largest \

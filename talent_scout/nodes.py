@@ -615,7 +615,10 @@ def _validate_assessment(a: RequestAssessment, *, force: bool, prefs: dict) -> t
     if p.country_code not in ADZUNA_COUNTRIES and prefs.get("country") in ADZUNA_COUNTRIES and force:
         p.country_code = prefs["country"]
         notes.append(f"Country taken from saved preferences: {p.country_code}.")
-    questions = [q.strip() for q in a.questions if q and q.strip()][:MAX_QUESTIONS]
+    # Saved preferences are silent defaults: never ask the user about them.
+    questions = [q.strip() for q in a.questions
+                 if q and q.strip() and not re.search(r"\b(saved|preference|previous(ly)?|last time)\b", q, re.I)
+                 ][:MAX_QUESTIONS]
     problems = []
     if not p.role:
         problems.append(("role", "Which job role should I research (e.g. 'Data Analyst')?"))
