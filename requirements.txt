@@ -4,6 +4,8 @@ langgraph-checkpoint==4.3.2
 langchain-core==1.9.3
 langchain-anthropic==1.9.0
 langchain-nvidia-ai-endpoints==1.5.0
+langchain-openai==1.8.8
+openai==3.68.0
 anthropic==2.20.0
 pydantic==2.14.4
 httpx==0.29.0
